@@ -6,7 +6,7 @@
 import type { SAppConfig } from '@serfab/cadre-core';
 
 function sApp(id: string, schema: string): SAppConfig {
-  return { id, version: '0.0.1', schema, signature: '', latencyHint: 'interactive' } as SAppConfig;
+  return { id, version: '0.0.1', schemaVersion: 1, schema, signature: '', latencyHint: 'interactive' } as SAppConfig;
 }
 
 export const CATALOG = sApp('test.wyatt.catalog', `

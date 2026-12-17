@@ -5,7 +5,7 @@
  */
 import { CadreNode, InMemoryKeyStore } from '@serfab/cadre-core';
 import { runOwnerGenesis } from '@serfab/cadre-core/edge-node';
-import { MemoryRawStorage } from '@optimystic/db-p2p';
+import { memoryNodeStorage } from '@optimystic/db-p2p';
 import { generateKeyPair } from '@libp2p/crypto/keys';
 import { webSockets } from '@libp2p/websockets';
 
@@ -17,17 +17,18 @@ export interface TestNode {
 
 /** Start one party with a single machine, enrolled as the party's owner. */
 export async function startTestNode(tag: string): Promise<TestNode> {
-  const scopes = new Map<string, MemoryRawStorage>();
+  const scopes = new Map<string, ReturnType<typeof memoryNodeStorage>>();
   const node = new CadreNode({
     privateKey: await generateKeyPair('Ed25519'),
     controlNetwork: { partyId: `${tag}-${crypto.randomUUID()}`, bootstrapNodes: [] },
-    profile: 'transaction',
+    nodeClass: 'device',
     // Every strand, whatever its sApp: this machine runs several apps' strands.
     strandFilter: { mode: 'all' },
+    // One memory store per scope, kept so a strand restarted in this process finds its blocks.
     storage: {
-      provider: (scope: string) => {
+      open: async (scope: string) => {
         let storage = scopes.get(scope);
-        if (!storage) scopes.set(scope, (storage = new MemoryRawStorage()));
+        if (!storage) scopes.set(scope, (storage = memoryNodeStorage()));
         return storage;
       },
     },

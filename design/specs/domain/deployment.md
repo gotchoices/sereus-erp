@@ -120,13 +120,16 @@ confirms that another machine holds the copies.
 * A machine that no other can reach still works alone and syncs when one can. A client SHOULD
   show whether this machine can be reached and, if not, what would make it so (settings-01
   shows its listen addresses).
-* **As built.** A server (`wyatt init`) listens on fixed ports (TCP 4101, WebSocket 4102),
-  announces the public name it is given, and serves as a circuit relay for the party's machines.
-  A desktop (the web app) listens on any free port and, when it joins, reserves a relay slot on
-  the machines its invitation names, so a laptop behind a home router is reachable through the
-  server with no port forwarding. Each strand runs its own libp2p node on a port chosen at start,
-  reached directly where the network allows and through the relay otherwise (Sereus:
-  strand-network-config). The settings live in the machine's `installation.json`.
+* **As built** (Sereus 2.5). A server (`wyatt init`) runs as a Sereus `server`-class node: it
+  listens on fixed ports (TCP 4101, WebSocket 4102), serves every strand on one shared WebSocket
+  port (4103, Sereus `strandWsPort`), advertises the public name it is given on all three
+  (`publicHosts`), and serves as a circuit relay for the party's machines. A public IP the
+  machine holds is advertised without being named. A desktop (the web app) is a `device`-class
+  node: it listens on any free port and, when it joins, reserves a relay slot on the machines its
+  invitation names, so a laptop behind a home router is reachable through the server with no
+  port forwarding. Its strands reach a server's on the shared port, and the server reaches them
+  through the relay. Each strand comes back on the ports it last used after a restart. The
+  settings live in the machine's `installation.json`.
 
 ## 9. Backup and restore
 

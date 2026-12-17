@@ -1,6 +1,7 @@
 <script lang="ts">
 	/** First run (settings-02): two choices, and nothing else works until one is made. */
 	import { enhance } from '$app/forms';
+	import { waitWords } from '$lib/strand-words';
 	import { invalidateAll } from '$app/navigation';
 	import type { ActionData, PageData } from './$types';
 
@@ -43,7 +44,7 @@
 			<p class="muted">This page moves on by itself when the catalog is ready.</p>
 		{:else}
 			<p>This machine, “{data.machineLabel}”, is copying the installation's data.</p>
-			<ul>{#each data.strands as s, i (i)}<li>{s.name ?? 'Catalog'}: {s.state === 'ready' ? 'ready' : 'copying…'}</li>{/each}</ul>
+			<ul>{#each data.strands as s, i (i)}<li>{s.name ?? 'Catalog'}: {s.state === 'ready' ? 'ready' : s.problem ?? waitWords(s.waiting)}</li>{/each}</ul>
 			<p class="muted">This page moves on by itself when the catalog is ready.</p>
 		{/if}
 	{:else}

@@ -5,6 +5,7 @@
 	 * Machines says so, and there is no control of its own.
 	 */
 	import { enhance } from '$app/forms';
+	import { waitWords } from '$lib/strand-words';
 	import type { ActionData, PageData } from './$types';
 	import { page } from '$app/state';
 	import ConfirmButton from '$lib/components/ConfirmButton.svelte';
@@ -280,7 +281,7 @@
 							<td>{x.name ?? 'Catalog'}{#if x.current}<span class="muted small"> (in use here)</span>{/if}</td>
 							<td>{x.purpose || ''}</td>
 							<td>{x.company ?? ''}</td>
-							<td>{x.writable ? 'ready' : 'copying…'}</td>
+							<td>{x.writable ? 'ready' : x.problem ?? waitWords(x.waiting)}</td>
 							<td class="row-tools">
 								{#if x.writable && !x.current}
 									<form method="POST" action="?/useStrand" use:enhance class="inline">

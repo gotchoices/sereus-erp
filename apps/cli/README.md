@@ -75,8 +75,11 @@ A machine is set up once. To set it up again, stop it and delete its folder.
 | Option | Default | Meaning |
 |---|---|---|
 | `--port <n>` | 4101 | TCP port. WebSocket listens on the next port (4102); `--no-ws` turns it off. |
-| `--public <host>` | none | The name or address machines elsewhere reach this one at. Announced to the others. |
-| `--desktop` | | A machine that is not a server: any free port, no relay service. |
+| `--catalog-port <n>` | 4103 | The one WebSocket port every catalog on this machine is reached at. Without WebSocket (`--no-ws`) there is none, and catalogs use ports the system picks. |
+| `--public <host>` | none | The name or address machines elsewhere reach this one at. Advertised on every port above. A public IP the machine holds itself is advertised without it. |
+| `--desktop` | | A machine that is not a server: any free port, no relay service, no catalog port. |
+
+So a server needs three ports open: 4101 to 4103 by default. `wyatt serve` prints which.
 
 A server also relays for machines that cannot be dialed (a laptop behind a home router):
 they reserve a slot on it when they join, and the others reach them through it. They need no
@@ -158,8 +161,9 @@ identifiers, part numbers, authors and dates. To restore after losing every mach
    sudo -iu wyatt
    git clone <this repository> wyatterp && cd wyatterp && corepack enable && yarn install && yarn build
    ```
-2. Open the ports: `sudo ufw allow 4101:4102/tcp`. A server behind a router needs those two
-   ports forwarded to it, and `--public` set to the router's public name or address.
+2. Open the ports: `sudo ufw allow 4101:4103/tcp`. A server behind a router needs those three
+   ports forwarded to it, each to the same number, and `--public` set to the router's public
+   name or address.
 3. Set it up and install the service (as the `wyatt` user):
    ```bash
    node apps/cli/dist/main.js init new --name "office server" --company "Acme" --public erp.example.com
@@ -174,10 +178,10 @@ created readable only by its user). A lost server is replaced by inviting a new 
 restoring its folder.
 
 **Reachability.** Machines reach each other by any means libp2p offers (deployment.md §8). A
-server with a public address and the two ports open is reachable from anywhere. Machines that
-cannot be dialed reach the others through it. Each catalog also runs on its own port, chosen at
-start; a machine that can dial those ports talks to it directly, and one that cannot goes
-through the relay. A machine no one can reach still works alone, and syncs when it can.
+server with a public address and its three ports open is reachable from anywhere: the party on
+4101 and 4102, and every catalog on 4103. Machines that cannot be dialed (a desktop behind a
+router) reach the others through the server's relay. A machine no one can reach still works
+alone, and syncs when it can.
 
 ## Upgrading
 
@@ -186,5 +190,10 @@ cd wyatterp && git pull && yarn install && yarn build
 systemctl --user restart wyatt
 ```
 
-Upgrade every machine of the installation. A newer catalog schema is applied by each machine
-when it starts.
+Upgrade every machine of the installation together: machines on different Sereus releases do
+not sync with each other (each release names its SQL engine version in every transaction). A
+newer catalog schema is applied by the first upgraded machine that opens the catalog. A machine
+left on an older release then stops using that catalog, rather than undo the change, and
+`wyatt status` says to update it.
+
+A machine that stays off during an upgrade is fine: upgrade it before starting it again.

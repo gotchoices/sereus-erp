@@ -16,7 +16,7 @@ const SCHEMA = `
 table P (Id text primary key);
 table C (Id text primary key, PId text, constraint CP foreign key (PId) references P(Id) on delete cascade);
 `;
-const sApp = { id: 'org.wyatterp.test.cascade', version: '0.1.0', schema: SCHEMA, signature: '', latencyHint: 'interactive' } as SAppConfig;
+const sApp = { id: 'org.wyatterp.test.cascade', version: '0.1.0', schemaVersion: 1, schema: SCHEMA, signature: '', latencyHint: 'interactive' } as SAppConfig;
 
 async function cascades(db: Database): Promise<void> {
   await db.exec(`insert into App.P (Id) values ('p1'), ('p2')`);

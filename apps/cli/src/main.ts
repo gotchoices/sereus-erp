@@ -28,10 +28,10 @@ usage: wyatt [--home <dir>] <command> [options]
 
 Set up this machine (once):
   init new --name <machine> --company <name> [--catalog <name>] [--purpose <text>]
-           [--no-starter] [--public <host>] [--port <n>] [--desktop]
+           [--no-starter] [--public <host>] [--port <n>] [--catalog-port <n>] [--desktop]
                                start a new installation: this machine founds it and holds an
                                owner key; the catalog gets a starting set of units and classes
-  init join <invitation> --name <machine> [--owner-grant <grant>] [--public <host>] [--port <n>]
+  init join <invitation> --name <machine> [--owner-grant <grant>] [--public <host>] [--port <n>] [--catalog-port <n>]
                                join an existing installation with an invitation from an owner
 
 Run:
@@ -135,8 +135,13 @@ async function init(home: string, rest: string[], args: Parsed, json: boolean): 
 function networkFrom(args: Parsed): NetworkSettings {
   const role = args.opts.desktop ? 'desktop' : 'server';
   const port = args.opts.port !== undefined ? Number(args.opts.port) : undefined;
+  const catalogPort = args.opts['catalog-port'] !== undefined ? Number(args.opts['catalog-port']) : undefined;
+  for (const [name, n] of [['--port', port], ['--catalog-port', catalogPort]] as const) {
+    if (n !== undefined && !(Number.isInteger(n) && n > 0 && n < 65536)) throw new InstallationError('usage', `${name} takes a port number (1-65535).`);
+  }
   return defaultNetwork(role, {
     ...(port !== undefined ? { port } : {}),
+    ...(catalogPort !== undefined ? { strandWsPort: catalogPort } : {}),
     ...(args.opts['no-ws'] ? { wsPort: null } : {}),
     ...(str(args, 'public') ? { publicHost: str(args, 'public')! } : {}),
   });
@@ -156,13 +161,16 @@ async function serve(home: string): Promise<number> {
   console.log(`  folder:    ${home}`);
   console.log(`  party:     ${s.partyId}${s.owner ? ' (this machine is an owner)' : ''}`);
   for (const a of s.addresses) console.log(`  reachable: ${a}`);
-  if (s.network?.announce.length === 0 && s.network.relayServer) {
-    console.log('  note: no public address is announced; machines elsewhere reach this one only if they can dial the addresses above (see "--public").');
+  if (s.catalogPort) console.log(`  catalogs:  WebSocket port ${s.catalogPort}, shared by every catalog`);
+  const ports = [...(s.network?.listen ?? []).map((a) => Number(/\/tcp\/(\d+)/.exec(a)?.[1] ?? 0)), s.catalogPort ?? 0].filter((p) => p > 0);
+  if (s.network?.relayServer && ports.length) console.log(`  firewall:  allow TCP ${ports.join(', ')} for machines elsewhere`);
+  if (s.network?.relayServer && !s.network.publicHosts.length && !s.network.announce.length) {
+    console.log('  note: no public name is set; machines elsewhere reach this one only at a public IP it holds, or the addresses above (see "--public").');
   }
   let lastLine = '';
   const timer = setInterval(() => {
     void inst.status().then((st) => {
-      const line = `${st.phase}; ${st.connected} machine(s) connected; ${st.strands.map((x) => `${x.name ?? x.id.slice(0, 8)} ${x.writable ? 'ready' : x.state}`).join(', ') || 'no strands yet'}`;
+      const line = `${st.phase}; ${st.connected} machine(s) connected; ${st.strands.map((x) => `${x.name ?? x.id.slice(0, 8)} ${out.stateWords(x)}`).join(', ') || 'no strands yet'}`;
       if (line !== lastLine) console.log(`${new Date().toISOString()} ${line}`);
       lastLine = line;
     }).catch(() => {});

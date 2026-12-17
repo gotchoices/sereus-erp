@@ -2,7 +2,8 @@
 
 Requirements from WyattERP for the Sereus stack. The findings were checked against the
 `ser/sereus` code and the published packages in November 2026 (`@serfab/cadre-core` 1.21,
-`@quereus/quereus` 4.25, Optimystic 1.25; since moved to 1.22, 5.4 and 1.27). Test-backed findings point to
+`@quereus/quereus` 4.25, Optimystic 1.25; since moved to cadre-core 2.5, Quereus 6.3 and
+Optimystic 1.34 in December 2026). Test-backed findings point to
 `packages/core/src/multi-strand/`. Paths starting `sereus/` are in `ser/sereus/packages/`
 unless noted.
 
@@ -135,7 +136,27 @@ left child rows behind, silently, while the same schema in memory deleted them.
 * **Regression test:** `packages/core/src/stack/cascade.test.ts` checks the cascade in memory
   and on a strand.
 
-## 6. Tickets touched
+## 6. Where Sereus 2.5 leaves these (December 2026)
+
+* §2 is still open. Sereus now has its own ticket for it,
+  `backlog/bug-nothing-checks-which-app-a-joined-strand-belongs-to.md`, which covers request 1
+  (and the invitation's `sAppId`). Requests 2–5 are not ticketed. WyattERP's `sAppId` strand
+  filter keeps it safe while it shares no cadre with Bonum.
+* §3 and §4 are unchanged.
+* **File storage** (STATUS, Q41) now has a Sereus answer: `blobref` / `contentref` columns with
+  `StrandDatabase.blobs` (Sereus docs/strands/blobs.md). An always-on machine holds every blob;
+  a device holds those it wrote or read.
+* **Party-private tables** (control-database extensions, docs/cadre/extensions.md) are the
+  likely home for machine names and invitation labels (deployment.md §4, Open).
+* **Links to other companies** (vendor and shop strands): a relay run by a party's own machine
+  drops an outsider who dials through it after about 5 s
+  (`backlog/bug-party-run-relay-drops-a-stranger-dialing-through-it.md`). A vendor's machine
+  must therefore reach a WyattERP server directly, at its public name and catalog port.
+* **Bulk writes** (restore, imports): nothing in 2.5 changes their cost, and Sereus has not
+  re-measured its write budget since Optimystic 1.32
+  (`backlog/debt-strand-write-budget-not-remeasured-on-optimystic-1-32-0.md`).
+
+## 7. Tickets touched
 
 None in `ser/sereus/tickets` covers multi-app nodes, super-apps, or checking a claim against
 the Header. These are related:

@@ -5,13 +5,28 @@
  * third machine joining while the first is offline; removal.
  */
 import { mkdtemp, rm } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Installation, InstallationError } from './installation.js';
 import type { NetworkSettings } from './home.js';
 
-const loopback = (relayServer: boolean): NetworkSettings => ({ listen: ['/ip4/127.0.0.1/tcp/0'], announce: [], relays: [], relayServer });
+/** A port free now, for the server's shared catalog port (it must be named, and kept across restarts). */
+async function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const srv = createServer().once('error', reject).listen(0, '127.0.0.1', () => {
+      const { port } = srv.address() as { port: number };
+      srv.close(() => resolve(port));
+    });
+  });
+}
+const strandPort = await freePort();
+
+/** A server listens on TCP and WebSocket and serves its catalogs on one shared WebSocket port, as `wyatt serve` does. */
+const loopback = (relayServer: boolean): NetworkSettings => relayServer
+  ? { listen: ['/ip4/127.0.0.1/tcp/0', '/ip4/127.0.0.1/tcp/0/ws'], publicHosts: [], strandWsPort: strandPort, announce: [], relays: [], relayServer }
+  : { listen: ['/ip4/127.0.0.1/tcp/0'], publicHosts: [], strandWsPort: null, announce: [], relays: [], relayServer };
 
 const homes: string[] = [];
 const open: Installation[] = [];
@@ -78,6 +93,14 @@ describe('an installation of several machines', () => {
       return s.current ? s : null;
     }, 'the catalog on the desktop');
     expect(status.strands[0]).toMatchObject({ name: 'Catalog', company: 'Acme' });
+
+    // The server's catalog is published on its one shared WebSocket port (Sereus network.strandWsPort).
+    expect((await server.status()).catalogPort).toBe(strandPort);
+    const serverCatalog = await until(async () => {
+      const addrs = await server.catalogAddresses();
+      return addrs.some((a) => a.includes(`/tcp/${strandPort}/ws/http-path/`)) ? addrs : null;
+    }, 'the catalog published on the shared port');
+    expect(serverCatalog.length).toBeGreaterThan(0);
 
     // Each sees the other's writes.
     const onServer = await server.catalog();

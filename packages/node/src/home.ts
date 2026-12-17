@@ -20,7 +20,19 @@ export const SETTINGS_FILE = 'installation.json';
 export interface NetworkSettings {
   /** libp2p listen addresses. Empty: dial out only (reachable through a relay, if one is named). */
   listen: string[];
-  /** Addresses to advertise besides the listen addresses: a public name or a forwarded port. */
+  /**
+   * Hosts others reach this machine at, naming no port (`/dns4/erp.example.com`, `/ip4/203.0.113.7`).
+   * Every node of the machine (the party's and each catalog's) advertises them on the ports it
+   * bound. A public IP bound on an interface is advertised without being named here.
+   */
+  publicHosts: string[];
+  /**
+   * The one WebSocket port every catalog on this machine is reached at, so a firewall or router
+   * opens one port for all of them. Needs one plain `/ws` listen entry. Null: each catalog listens
+   * on ports the system picks, reachable on the local network or through a relay.
+   */
+  strandWsPort: number | null;
+  /** Addresses (with a port) to advertise besides the listen addresses; the party's node only. Kept for settings written before `publicHosts`. */
   announce: string[];
   /** Relays this machine reserves a slot on, so machines that cannot dial it directly still reach it. */
   relays: string[];
@@ -115,6 +127,8 @@ export interface NetworkOptions {
   wsPort?: number | null;
   /** A public name or address others reach this machine at: `erp.example.com` or `203.0.113.7`. */
   publicHost?: string;
+  /** The catalogs' shared WebSocket port (server default: the WebSocket port + 1; desktop: none). */
+  strandWsPort?: number | null;
   relays?: string[];
   relayServer?: boolean;
 }
@@ -129,13 +143,21 @@ export function defaultNetwork(role: NetworkRole, o: NetworkOptions = {}): Netwo
   const wsPort = o.wsPort === undefined ? (role === 'server' ? port + 1 : null) : o.wsPort;
   const listen = [`/ip4/0.0.0.0/tcp/${port}`];
   if (wsPort !== null) listen.push(`/ip4/0.0.0.0/tcp/${wsPort}/ws`);
-  const announce: string[] = [];
-  if (o.publicHost) {
-    const proto = /^\d+\.\d+\.\d+\.\d+$/.test(o.publicHost) ? 'ip4' : o.publicHost.includes(':') ? 'ip6' : 'dns4';
-    if (port !== 0) announce.push(`/${proto}/${o.publicHost}/tcp/${port}`);
-    if (wsPort) announce.push(`/${proto}/${o.publicHost}/tcp/${wsPort}/ws`);
-  }
-  return { listen, announce, relays: o.relays ?? [], relayServer: o.relayServer ?? role === 'server' };
+  const strandWsPort = wsPort === null ? null : o.strandWsPort === undefined ? (role === 'server' ? wsPort + 1 : null) : o.strandWsPort;
+  return {
+    listen,
+    publicHosts: o.publicHost ? [hostAddr(o.publicHost)] : [],
+    strandWsPort,
+    announce: [],
+    relays: o.relays ?? [],
+    relayServer: o.relayServer ?? role === 'server',
+  };
+}
+
+/** `erp.example.com` → `/dns4/erp.example.com`; an IP address → `/ip4/…` or `/ip6/…`. */
+export function hostAddr(host: string): string {
+  const proto = /^\d+\.\d+\.\d+\.\d+$/.test(host) ? 'ip4' : host.includes(':') ? 'ip6' : 'dns4';
+  return `/${proto}/${host}`;
 }
 
 /** One process per folder: two nodes over the same stores would corrupt them. */

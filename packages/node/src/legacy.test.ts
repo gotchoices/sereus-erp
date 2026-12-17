@@ -8,7 +8,8 @@ import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { afterAll, expect, it } from 'vitest';
 import { webSockets } from '@libp2p/websockets';
-import { FileRawStorage } from '@optimystic/db-p2p-storage-fs';
+import { fileNodeStorage } from '@optimystic/db-p2p-storage-fs';
+type OpenNodeStorage = ReturnType<typeof fileNodeStorage>;
 import { CadreNode, DEFAULT_IDENTITY_KEY_ID, generateStrandMemberKey, type SAppConfig } from '@serfab/cadre-core';
 import { runOwnerGenesis } from '@serfab/cadre-core/edge-node';
 import { FileBootstrapPeerStore } from '@serfab/cadre-core/bootstrap-peer-store-file';
@@ -28,10 +29,10 @@ it('opens a folder from before installation.json and upgrades its catalog', asyn
   const partyId = `wyatt-${randomUUID()}`;
   await writeFile(join(home, 'party-id'), partyId + '\n');
   const keyStore = new FileKeyStore(join(home, 'keys'));
-  const storages: FileRawStorage[] = [];
+  const storages: OpenNodeStorage[] = [];
   const node = new CadreNode({
-    keyStore, identityKeyId: DEFAULT_IDENTITY_KEY_ID, controlNetwork: { partyId, bootstrapNodes: [] }, profile: 'transaction',
-    storage: { provider: (scope: string) => { const s = new FileRawStorage(join(home, 'blocks', scope)); storages.push(s); return s; } },
+    keyStore, identityKeyId: DEFAULT_IDENTITY_KEY_ID, controlNetwork: { partyId, bootstrapNodes: [] }, nodeClass: 'device',
+    storage: { open: async (scope: string) => { const s = fileNodeStorage(join(home, 'blocks', scope)); storages.push(s); return s; } },
     network: { transports: [webSockets()] as never, listenAddrs: [], relayAddrs: [], requireRelay: false, connectionGater: { denyDialMultiaddr: () => false } },
     strandFilter: { mode: 'sAppId', sAppId: CATALOG_SAPP_ID }, hibernation: { enabled: false }, requireSignedSchemas: false,
     trustedOwners: { store: await FileTrustedOwnerStore.open(join(home, 'node'), partyId) },
@@ -42,14 +43,14 @@ it('opens a folder from before installation.json and upgrades its catalog', asyn
   await node.start();
   expect(await runOwnerGenesis(node, { keyStore, label: 'web' })).toBe('enrolled');
   const oldSchema = await readFile(new URL('./testing/catalog-0.1.0.qsql', import.meta.url), 'utf8');
-  const sApp = { id: CATALOG_SAPP_ID, version: '0.1.0', schema: oldSchema, signature: '', latencyHint: 'interactive' } as SAppConfig;
+  const sApp = { id: CATALOG_SAPP_ID, version: '0.1.0', schemaVersion: 1, schema: oldSchema, signature: '', latencyHint: 'interactive' } as SAppConfig;
   const { instance } = await node.foundStrand({ strandId: randomUUID(), type: 'c', memberPrivateKey: await generateStrandMemberKey(), sAppConfig: sApp });
   const old = createCatalogModel(instance.database!.getDatabase(), { actor: node.peerId!.toString() });
   expect((await old.units.put({ code: 'ea', name: 'each', dimension: 'count', scale: 0, factorNum: 1, factorDen: 1 })).ok).toBe(true);
   await node.stop();
   await Promise.all(storages.map((s) => s.close()));
 
-  const inst = await Installation.open({ home, network: { listen: ['/ip4/127.0.0.1/tcp/0'], announce: [], relays: [], relayServer: false } });
+  const inst = await Installation.open({ home, network: { listen: ['/ip4/127.0.0.1/tcp/0'], publicHosts: [], strandWsPort: null, announce: [], relays: [], relayServer: false } });
   try {
     const s = await inst.status();
     expect(s).toMatchObject({ phase: 'running', origin: 'founded', owner: true });

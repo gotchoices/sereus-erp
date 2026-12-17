@@ -17,18 +17,22 @@ import { randomUUID } from 'node:crypto';
 import { tcp } from '@libp2p/tcp';
 import { webSockets } from '@libp2p/websockets';
 import { circuitRelayTransport } from '@libp2p/circuit-relay-v2';
-import { FileRawStorage } from '@optimystic/db-p2p-storage-fs';
+import { fileNodeStorage } from '@optimystic/db-p2p-storage-fs';
+type OpenNodeStorage = ReturnType<typeof fileNodeStorage>;
 import {
   CadreInviteRejectedError, CadreInviteUnreachableError, CadreNode, createOwnerKey, decodeCadreInvitation, decodeOwnerGrant,
   DEFAULT_IDENTITY_KEY_ID, describeThrown, exportOwnerKey, importOwnerKeyInto, loadOwnerSigner, MachineRemovalRefusedError,
-  OwnerGrantRejectedError, OwnerGrantUnreachableError, OwnerKeyRemovalRefusedError, StrandAwaitingFirstSyncError,
+  AppSchemaOutdatedError, OwnerGrantRejectedError, OwnerGrantUnreachableError, OwnerKeyRemovalRefusedError, StrandAwaitingFirstSyncError,
+  StrandSeatUnobtainableError, type StrandSyncPhase,
   type CadreInvitation, type KeyStore, type OwnerGrantBundle, type StrandInstance, type StrandRow,
 } from '@serfab/cadre-core';
 import { runOwnerGenesis } from '@serfab/cadre-core/edge-node';
 import { FileBootstrapPeerStore } from '@serfab/cadre-core/bootstrap-peer-store-file';
 import { FileEnrolledMachineStore } from '@serfab/cadre-core/enrolled-machine-store-file';
 import { FileKeyStore } from '@serfab/cadre-core/key-store-file';
+import { FileStrandListenPortStore } from '@serfab/cadre-core/strand-listen-port-store-file';
 import { FileStrandNetworkStateStore } from '@serfab/cadre-core/strand-network-state-file';
+import { createSharedStrandWsListener } from '@serfab/cadre-core/strand-shared-ws';
 import { FileTrustedOwnerStore } from '@serfab/cadre-core/trusted-owner-store-file';
 import type { Database } from '@quereus/quereus';
 import {
@@ -64,6 +68,13 @@ export interface StrandReport {
   current: boolean;
   /** Machines of the party holding this strand that are not connected now. */
   unreached: string[];
+  /**
+   * While not writable, what it waits for: `awaiting-member` (no machine holding it has answered),
+   * `first-sync` (the copy is arriving) or `seat` (arrived; its membership is being recorded).
+   */
+  waiting: StrandSyncPhase | null;
+  /** Why it cannot be used here and will not become usable by waiting, in words for a person. */
+  problem: string | null;
   createdAt: string | null;
 }
 
@@ -95,6 +106,8 @@ export interface StatusReport {
   connected: number;
   /** Addresses others can reach this machine at. */
   addresses: string[];
+  /** The one WebSocket port this machine's catalogs are reached at (open it in the firewall); null when they use ports the system picks. */
+  catalogPort: number | null;
   network: NetworkSettings | null;
   strands: StrandReport[];
   /** The catalog strand this machine works in, or null (none yet, or several and none chosen). */
@@ -164,7 +177,7 @@ export interface InstallationOptions {
 interface LiveNode {
   node: CadreNode;
   keyStore: KeyStore;
-  storages: FileRawStorage[];
+  storages: OpenNodeStorage[];
 }
 
 export class Installation {
@@ -174,6 +187,8 @@ export class Installation {
   #settings: Settings | null = null;
   #live: LiveNode | null = null;
   #attached = new Map<string, Promise<StrandInstance>>();
+  #waiting = new Map<string, StrandSyncPhase>();
+  #problems = new Map<string, string>();
   #unlock: (() => Promise<void>) | null = null;
   #busy: Promise<unknown> = Promise.resolve();
   readonly #log: (line: string) => void;
@@ -333,24 +348,29 @@ export class Installation {
   async #build(s: Settings, bootstrap: string[] = []): Promise<LiveNode> {
     await ensureHome(this.dirs);
     const keyStore = new FileKeyStore(this.dirs.keys);
-    const storages: FileRawStorage[] = [];
+    const storages: OpenNodeStorage[] = [];
     const n = s.network;
     const node = new CadreNode({
       keyStore,
       identityKeyId: DEFAULT_IDENTITY_KEY_ID,
       controlNetwork: { partyId: s.partyId, bootstrapNodes: bootstrap },
-      profile: 'transaction',
+      // A server stays on, relays for the party and holds every catalog; a desktop is the web app.
+      nodeClass: n.relayServer ? 'server' : 'device',
       storage: {
-        provider: (scope: string) => {
-          const st = new FileRawStorage(join(this.dirs.blocks, scope));
+        // The file store reports free space, so no allotment is set (Sereus node-storage.md).
+        open: async (scope: string) => {
+          const st = fileNodeStorage(join(this.dirs.blocks, scope));
           storages.push(st);
           return st;
         },
       },
       network: {
+        // WebSocket on every machine: a desktop dials a server's catalogs on its shared WebSocket port.
         transports: [tcp(), webSockets(), circuitRelayTransport()] as never,
         listenAddrs: n.listen,
-        appendAnnounceAddrs: n.announce,
+        ...(n.publicHosts.length ? { publicHosts: n.publicHosts } : {}),
+        ...(n.announce.length ? { appendAnnounceAddrs: n.announce } : {}),
+        ...(n.strandWsPort ? { strandWsPort: n.strandWsPort, strandWsListener: createSharedStrandWsListener() } : {}),
         relayAddrs: n.relays,
         requireRelay: false,
         enableRelay: n.relayServer,
@@ -363,14 +383,28 @@ export class Installation {
       bootstrapPeers: { store: await FileBootstrapPeerStore.open(this.dirs.node, s.partyId) },
       enrolledMachines: { store: await FileEnrolledMachineStore.open(this.dirs.node, s.partyId) },
       strandNetworkState: { store: await FileStrandNetworkStateStore.open(this.dirs.node, s.partyId) },
+      // A catalog comes back on the ports it last used, so the others' saved addresses still reach it.
+      strandListenPorts: { store: await FileStrandListenPortStore.open(this.dirs.node, s.partyId) },
     });
     this.#live = { node, keyStore, storages };
     return this.#live;
   }
 
-  /** Attach every catalog strand this node is offered, now and later. */
+  /** Attach every catalog strand this node is offered, now and later, and keep note of why one is not ready. */
   #watchStrands(node: CadreNode): void {
     node.on('strand:discovered', ({ strand }) => { void this.#attach(strand); });
+    node.on('strand:syncing', ({ strandId, phase }) => { this.#waiting.set(strandId, phase); });
+    node.on('strand:writable', ({ strandId }) => {
+      this.#waiting.delete(strandId);
+      this.#problems.delete(strandId);
+      // A seat that landed after the attach gave up: attach again.
+      const row = node.getDiscoveredStrands().get(strandId);
+      if (row && !this.#attached.has(strandId)) void this.#attach(row);
+    });
+    node.on('strand:seat-unobtainable', ({ strandId, reason }) => { this.#problems.set(strandId, seatProblem(reason)); });
+    node.on('strand:error', ({ strandId, error }) => {
+      if (error instanceof AppSchemaOutdatedError) this.#problems.set(strandId, OUTDATED);
+    });
   }
 
   #watchRemoval(node: CadreNode): void {
@@ -414,6 +448,8 @@ export class Installation {
       p.catch((err) => {
         if (this.#live?.node !== node) return; // stopped meanwhile
         this.#attached.delete(row.Id);
+        if (err instanceof AppSchemaOutdatedError) this.#problems.set(row.Id, OUTDATED);
+        else if (err instanceof StrandSeatUnobtainableError) this.#problems.set(row.Id, seatProblem(err.reason));
         this.#log(`strand ${row.Id} not attached: ${describeThrown(err)}`);
       });
       this.#attached.set(row.Id, p);
@@ -505,6 +541,7 @@ export class Installation {
         return (await node.listMachines()).filter((m) => !m.isSelf && peers.has(m.peerId)).length;
       }, 0) : 0,
       addresses: running ? await guard(() => node.getMultiaddrs(), []) : [],
+      catalogPort: running ? await guard(async () => node.strandPortReport().sharedWsPort, null) : null,
       network: s?.network ?? null,
       strands,
       current,
@@ -534,6 +571,8 @@ export class Installation {
         id, module: 'catalog', name: about?.name ?? null, purpose: about?.purpose ?? null, company: about?.company ?? null,
         state: instance?.status ?? 'syncing', writable, current: false,
         unreached: await guard(() => node.getUnreachedStrandMachines(id).map((m) => m.peerId), []),
+        waiting: writable ? null : this.#waiting.get(id) ?? null,
+        problem: writable ? null : this.#problems.get(id) ?? null,
         createdAt: about?.createdAt ?? null,
       });
     }
@@ -553,6 +592,13 @@ export class Installation {
     if (id) return id;
     if (strands.some((x) => x.writable)) throw new InstallationError('choose-strand', 'This party has several catalogs; choose the one to work in.');
     throw new InstallationError('syncing', strands.length ? 'The catalog is still being copied to this machine.' : 'This machine has no catalog yet; it may still be arriving.', true);
+  }
+
+  /** Where the current catalog's node on this machine is reached: the addresses it publishes to the party. */
+  async catalogAddresses(strandId?: string): Promise<string[]> {
+    const node = this.#requireNode();
+    const lp = node.getStrands().get(strandId ?? (await this.catalogStrandId()))?.libp2pNode;
+    return lp ? lp.getMultiaddrs().map((a) => a.toString()) : [];
   }
 
   async catalog(strandId?: string): Promise<CatalogModel> {
@@ -862,6 +908,12 @@ export function fingerprint(key: string): string {
 function ok<T>(r: { ok: true; value: T } | { ok: false; error: { message: string; kind: string } }): T {
   if (!r.ok) throw new InstallationError(r.error.kind, r.error.message);
   return r.value;
+}
+
+const OUTDATED = 'Another machine runs a newer WyattERP and has upgraded this catalog. Update this machine to use it.';
+
+function seatProblem(reason: string): string {
+  return `This machine has no seat in the catalog (${reason}). An owner can remove this machine and invite it again.`;
 }
 
 async function guard<T>(read: () => T | Promise<T>, fallback: T): Promise<T> {

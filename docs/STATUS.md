@@ -21,8 +21,9 @@ on `ser/chat` (see `ser/chat/docs/app-family.md`):
 | `apps/web` | `@wyatt/web` | The web app (SvelteKit), appeus target `web` |
 
 TypeScript (NodeNext, strict) and vitest. `core` uses the published Sereus stack
-(`@serfab/cadre-core` 1.22, `@quereus/quereus` 5.4, Optimystic 1.27), pinned in the root
-`resolutions` the way chat pins it.
+(`@serfab/cadre-core` 2.5, `@quereus/quereus` 6.3, Optimystic 1.34, libp2p 3.5.4), pinned in
+the root `resolutions` so the install holds one copy of each. Every machine of an installation
+must run the same versions (Quereus's version is part of each transaction).
 **Adding a module** (parties, ops…): write `design/specs/domain/<module>.qsql` (the build generates
 `<MODULE>_SCHEMA` from every `.qsql` there), then `packages/core/src/<module>/` with its sApp
 config, model interface, implementation and contract suite, and an entry point
@@ -206,17 +207,38 @@ needs no cross-strand joins, postings or Bonum.
          `packages/core/src/catalog/backup.test.ts` (round trip with a minor revision and a
          second writer). By hand: CLI server + CLI desktop + web app joining in a browser, a
          catalog founded in the web app appearing on the CLI server, export and restore.
+     * ✅ Sereus 2.5 (December 2026; was 1.22). A server serves every catalog on one WebSocket
+       port (4103) and advertises its public name on all its ports, so a firewall or router
+       opens 4101-4103; before, a catalog's port was chosen at start and nothing advertised the
+       public name to it. Closed strands now serve only member machines. The catalog sApp
+       declares `schemaVersion` (2), so a machine left on an older release stops using an
+       upgraded catalog instead of undoing it. Status reports the catalog port, and why a
+       catalog is not ready yet (Sereus `strand:syncing`) or cannot be used (an outdated
+       release, no seat); the CLI, Setup and Settings show it.
+       * Tested: all automated tests (core 73, node 6; the server's catalog published on the
+         shared port). By hand: an installation made by the 1.22 code (CLI server and CLI
+         desktop, starter set, a machine-name write from each) upgraded in place: the server
+         alone opened its catalog in 15 s and committed a write with the desktop off; the
+         desktop then caught up in 10 s and writes went both ways. A fresh 2.5 server with
+         `--public`, the web app joining through /setup, and a CLI desktop joining and
+         exporting.
      * ⬜ Owner trial: stand up a server (apps/cli/README.md, "Deploying on a Linux server"),
        join the web app to it from a desktop elsewhere. Not yet tried across real networks
        (NAT, firewall, a public name): only loopback and one LAN.
      * ⬜ Left from the stories: QR codes for invitations and grants (text only now);
        removing a strand in the web app (the call exists); another company's strands
-       (settings-05 Q1 default: later); a party-wide strand for machine names (deployment.md §4,
-       Open); restore progress in the web app.
+       (settings-05 Q1 default: later); a party-wide home for machine names and invitation labels
+       (deployment.md §4, Open; Sereus 2.5 control-database extensions are the likely fit);
+       restore progress in the web app; `whenInvitationAnswerable` (Sereus 2.5) to tell an
+       owner that the server can answer an invitation before they close the app.
      * ❓ The existing dev folders (`apps/web/.wyatt`, `data/wyatt-ati`) open under the new code
        as founded installations (checked on a copy made from a stopped node). A copy of
        `data/wyatt-ati` taken while its dev server was running did not open, so
        `data/wyatt-ati.bak-2026-11-13` may be unusable: re-copy it with the server stopped.
+       The dev servers running at the Sereus 2.5 move (5174, 5175) still had the 1.22 code
+       loaded and must be restarted; each folder then upgrades on first open, as a 1.22
+       folder did in the hand test. Back up `data/wyatt-ati` (server stopped) first: the
+       upgrade cannot be undone.
    * Product stories revised for UX (owner, November 2026): each now says what the user
      needs to understand (family, class, parameter, partname, version, draft, minor revision,
      part number) and where it is explained on the spot; the family page shows the current
@@ -305,6 +327,7 @@ The reasoning is in [Design.md](Design.md).
 | Rules every client shares (deployment and the like) go in the domain contract; stories stay per appeus target and cross-reference other clients. The `wyatt` command (apps/cli) is not an appeus target: it follows the domain contract and documents its own commands | owner and agent, November 2026 |
 | One implementation of "an installation on this machine" (`@wyatt/node`) under both the web app and the `wyatt` command, so either can start, join or manage what the other set up. The `wyatt` command does machines and keys itself rather than leaving them to Sereus's `cadre` | agent, November 2026 (slices 7–11) |
 | A server runs `wyatt serve`: fixed ports, a public name, and a circuit relay for the party; desktops (the web app) reserve a slot on it when they join, so they need no port forwarding | agent, November 2026; owner's "reachable via libp2p means" |
+| Build on Sereus 2.5. A server is a `server`-class node with a shared catalog port (4103) and its public name declared as `publicHosts`; the web app is a `device` | agent, December 2026 (owner: "proceed") |
 | A strand's name, purpose and company, and the machines' names, are kept in the catalog strand (`About`, `Machine`) until a party-wide strand exists | agent, November 2026 (deployment.md §4, §7) |
 | A new installation or catalog is offered a starting set of units, classes and operations, on by default | owner, November 2026 (product-05 Q4) |
 
@@ -317,7 +340,7 @@ The reasoning is in [Design.md](Design.md).
 
 * ✅ **Cascade leftovers** (November 2026). Before Optimystic 1.26, `on delete cascade` did not
   run on a strand ([sereus-requirements.md](sereus-requirements.md) §5). Fixed by moving to
-  Optimystic 1.26.0, cadre-core 1.22 and Quereus 5.0 (since 1.27 and 5.4); regression test
+  Optimystic 1.26.0, cadre-core 1.22 and Quereus 5.0 (now 1.34, 2.5 and 6.3); regression test
   `packages/core/src/stack/cascade.test.ts`. One temporary repair remains:
   - [ ] **Remove the leftover clean-up in `versions.startDraft`** (`packages/core/src/catalog/sql-model.ts`,
     marked TEMPORARY). It clears orphan rows that catalogs written before the upgrade still

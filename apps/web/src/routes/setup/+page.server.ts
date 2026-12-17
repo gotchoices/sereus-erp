@@ -16,7 +16,7 @@ export const load: PageServerLoad = async () => {
 		phase: st.phase,
 		error: st.error,
 		machineLabel: st.machineLabel,
-		strands: st.strands.map((x) => ({ name: x.name, state: x.writable ? 'ready' : x.state })),
+		strands: st.strands.map((x) => ({ name: x.name, state: x.writable ? 'ready' : x.state, waiting: x.waiting, problem: x.problem })),
 		needsChoice: st.needsChoice,
 	};
 };
