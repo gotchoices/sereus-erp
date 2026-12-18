@@ -130,6 +130,15 @@ confirms that another machine holds the copies.
   port forwarding. Its strands reach a server's on the shared port, and the server reaches them
   through the relay. Each strand comes back on the ports it last used after a restart. The
   settings live in the machine's `installation.json`.
+* **Router forwarding** (UPnP) is opt-in, never the default: many routers refuse it, and it
+  opens the machine to the internet. While a machine serves with it on (`network.upnp`, or
+  `wyatt serve --upnp`), it MUST forward only the ports its node bound (listen ports and the
+  shared strand port, never a strand's own port), renew them, advertise the public address
+  and outside ports it got, and remove them when it stops. It MUST report each failure in
+  words a person can act on: no router answered, the router refused (and why), the router is
+  behind another NAT, no public address known; and say which ports to forward by hand, to
+  which address. A machine holding a public address itself asks no router. Built as a
+  separate module (`packages/cadre-nat`) meant to move into Sereus.
 
 ## 9. Backup and restore
 

@@ -28,6 +28,7 @@
     "@optimystic/db-p2p-storage-fs": "1.34.0",
     "@quereus/quereus": "6.3.0",
     "@serfab/cadre-core": "2.5.0",
+    "@wyatt/cadre-nat": "workspace:^",
     "@wyatt/core": "workspace:^"
   },
   "devDependencies": {

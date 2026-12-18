@@ -35,6 +35,7 @@ import { FileStrandNetworkStateStore } from '@serfab/cadre-core/strand-network-s
 import { createSharedStrandWsListener } from '@serfab/cadre-core/strand-shared-ws';
 import { FileTrustedOwnerStore } from '@serfab/cadre-core/trusted-owner-store-file';
 import type { Database } from '@quereus/quereus';
+import { PortForwarding, type ForwardingStatus, type PortForwardingOptions } from '@wyatt/cadre-nat';
 import {
   CATALOG_SAPP_ID, catalogExportToYaml, catalogSAppConfig, describeExport, exportCatalog, foundCatalogStrand, loadSampleCatalog,
   loadStarterCatalog, openStrandCatalog, parseCatalogExport, restoreCatalog, type About, type CatalogModel, type RestoreProgress,
@@ -108,6 +109,8 @@ export interface StatusReport {
   addresses: string[];
   /** The one WebSocket port this machine's catalogs are reached at (open it in the firewall); null when they use ports the system picks. */
   catalogPort: number | null;
+  /** Port forwarding on the router (UPnP), when this process asked for it; null otherwise. */
+  portForwarding: ForwardingStatus | null;
   network: NetworkSettings | null;
   strands: StrandReport[];
   /** The catalog strand this machine works in, or null (none yet, or several and none chosen). */
@@ -172,12 +175,16 @@ export interface InstallationOptions {
   /** Network settings for a new installation (start new, join). Existing ones keep theirs. */
   network?: NetworkSettings;
   log?: (line: string) => void;
+  /** Overrides for port forwarding (forwardPorts): a router stand-in for tests. */
+  portForwarding?: Omit<PortForwardingOptions, 'node'>;
 }
 
 interface LiveNode {
   node: CadreNode;
   keyStore: KeyStore;
   storages: OpenNodeStorage[];
+  /** The router forwarding this machine's ports, once forwardPorts() asked for it. */
+  forwarding?: PortForwarding;
 }
 
 export class Installation {
@@ -193,11 +200,13 @@ export class Installation {
   #busy: Promise<unknown> = Promise.resolve();
   readonly #log: (line: string) => void;
   readonly #network: NetworkSettings | undefined;
+  readonly #forwarding: Omit<PortForwardingOptions, 'node'> | undefined;
 
   private constructor(opts: InstallationOptions) {
     this.dirs = homeDirs(opts.home);
     this.#log = opts.log ?? ((l) => console.info(`wyatt: ${l}`));
     this.#network = opts.network;
+    this.#forwarding = opts.portForwarding;
   }
 
   /**
@@ -542,6 +551,7 @@ export class Installation {
       }, 0) : 0,
       addresses: running ? await guard(() => node.getMultiaddrs(), []) : [],
       catalogPort: running ? await guard(async () => node.strandPortReport().sharedWsPort, null) : null,
+      portForwarding: this.#live?.forwarding?.status() ?? null,
       network: s?.network ?? null,
       strands,
       current,
@@ -592,6 +602,23 @@ export class Installation {
     if (id) return id;
     if (strands.some((x) => x.writable)) throw new InstallationError('choose-strand', 'This party has several catalogs; choose the one to work in.');
     throw new InstallationError('syncing', strands.length ? 'The catalog is still being copied to this machine.' : 'This machine has no catalog yet; it may still be arriving.', true);
+  }
+
+  /**
+   * Ask the router to forward this machine's ports for as long as the node runs here, renew
+   * them, and advertise where the machine is reachable (deployment.md §8). For `wyatt serve`;
+   * a short-lived command never asks. Resolves after the first attempt, which takes up to about
+   * 15 seconds; a router's refusal is in the status, not thrown. `onChange` hears every later
+   * change (a lease that could not be renewed, a router that came back).
+   */
+  async forwardPorts(onChange?: (s: ForwardingStatus) => void): Promise<ForwardingStatus> {
+    const live = this.#live;
+    if (!live || this.#phase !== 'running') throw new InstallationError('not-running', 'This machine\'s node is not running.');
+    if (!live.forwarding) {
+      live.forwarding = new PortForwarding({ description: 'WyattERP', log: this.#log, ...this.#forwarding, node: live.node });
+      if (onChange) live.forwarding.onChange(onChange);
+    }
+    return live.forwarding.start();
   }
 
   /** Where the current catalog's node on this machine is reached: the addresses it publishes to the party. */
@@ -844,6 +871,8 @@ export class Installation {
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 async function stopLive(live: LiveNode): Promise<void> {
+  // First, while the node can still be told its reach: removes the router's forwards.
+  await live.forwarding?.stop().catch(() => {});
   await live.node.stop().catch(() => {});
   await Promise.all(live.storages.map((s) => s.close().catch(() => {})));
 }

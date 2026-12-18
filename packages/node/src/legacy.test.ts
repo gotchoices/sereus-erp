@@ -50,7 +50,7 @@ it('opens a folder from before installation.json and upgrades its catalog', asyn
   await node.stop();
   await Promise.all(storages.map((s) => s.close()));
 
-  const inst = await Installation.open({ home, network: { listen: ['/ip4/127.0.0.1/tcp/0'], publicHosts: [], strandWsPort: null, announce: [], relays: [], relayServer: false } });
+  const inst = await Installation.open({ home, network: { listen: ['/ip4/127.0.0.1/tcp/0'], publicHosts: [], strandWsPort: null, announce: [], relays: [], relayServer: false, upnp: false } });
   try {
     const s = await inst.status();
     expect(s).toMatchObject({ phase: 'running', origin: 'founded', owner: true });

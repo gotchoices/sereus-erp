@@ -13,7 +13,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MODULES } from '@wyatt/core';
 import {
-  connectAdmin, defaultNetwork, fingerprint, Installation, InstallationError, serveAdmin,
+  connectAdmin, defaultNetwork, fingerprint, Installation, InstallationError, isPublicIpv4, serveAdmin,
   type MachineReport, type NetworkSettings, type StatusReport,
 } from '@wyatt/node';
 import { parseArgs, type Parsed } from './args.js';
@@ -28,14 +28,16 @@ usage: wyatt [--home <dir>] <command> [options]
 
 Set up this machine (once):
   init new --name <machine> --company <name> [--catalog <name>] [--purpose <text>]
-           [--no-starter] [--public <host>] [--port <n>] [--catalog-port <n>] [--desktop]
+           [--no-starter] [--public <host>] [--port <n>] [--catalog-port <n>] [--desktop] [--upnp]
                                start a new installation: this machine founds it and holds an
                                owner key; the catalog gets a starting set of units and classes
-  init join <invitation> --name <machine> [--owner-grant <grant>] [--public <host>] [--port <n>] [--catalog-port <n>]
+  init join <invitation> --name <machine> [--owner-grant <grant>] [--public <host>] [--port <n>] [--catalog-port <n>] [--upnp]
                                join an existing installation with an invitation from an owner
+                               --upnp: while serving, ask the router to forward this machine's ports
 
 Run:
-  serve                        run this machine's node until stopped (Ctrl-C)
+  serve [--upnp | --no-upnp]   run this machine's node until stopped (Ctrl-C); --upnp asks the
+                               router to forward its ports for this run, --no-upnp does not
   service [--system]           print a service definition that runs "wyatt serve" at boot
 
 See and manage:
@@ -84,12 +86,19 @@ async function main(argv: string[]): Promise<number> {
     case 'init':
       return init(home, rest, args, json);
     case 'serve':
-      return serve(home);
+      return serve(home, args);
     case 'service':
       return service(home, args);
     default:
       return command in COMMANDS ? withInstallation(home, (call) => COMMANDS[command]!(call, rest, args, json)) : unknown(command);
   }
+}
+
+/** An address a machine elsewhere can dial: a DNS name or a public IPv4, not through a relay. */
+function reachableFromAnywhere(addr: string): boolean {
+  if (addr.includes('/p2p-circuit')) return false;
+  const m = /^\/(ip4|dns4|dns6|dns)\/([^/]+)/.exec(addr);
+  return !!m && (m[1] !== 'ip4' || isPublicIpv4(m[2]!));
 }
 
 function unknown(command: string): number {
@@ -144,12 +153,13 @@ function networkFrom(args: Parsed): NetworkSettings {
     ...(catalogPort !== undefined ? { strandWsPort: catalogPort } : {}),
     ...(args.opts['no-ws'] ? { wsPort: null } : {}),
     ...(str(args, 'public') ? { publicHost: str(args, 'public')! } : {}),
+    upnp: Boolean(args.opts.upnp),
   });
 }
 
 // ── Running ────────────────────────────────────────────────────────────────────
 
-async function serve(home: string): Promise<number> {
+async function serve(home: string, args: Parsed): Promise<number> {
   const inst = await Installation.open({ home, log: (l) => console.log(`${new Date().toISOString()} ${l}`) });
   if (inst.phase === 'new') {
     await inst.stop();
@@ -164,8 +174,16 @@ async function serve(home: string): Promise<number> {
   if (s.catalogPort) console.log(`  catalogs:  WebSocket port ${s.catalogPort}, shared by every catalog`);
   const ports = [...(s.network?.listen ?? []).map((a) => Number(/\/tcp\/(\d+)/.exec(a)?.[1] ?? 0)), s.catalogPort ?? 0].filter((p) => p > 0);
   if (s.network?.relayServer && ports.length) console.log(`  firewall:  allow TCP ${ports.join(', ')} for machines elsewhere`);
-  if (s.network?.relayServer && !s.network.publicHosts.length && !s.network.announce.length) {
+  const upnp = args.opts['no-upnp'] ? false : Boolean(args.opts.upnp) || Boolean(s.network?.upnp);
+  if (s.network?.relayServer && !upnp && !s.network.publicHosts.length && !s.network.announce.length) {
     console.log('  note: no public name is set; machines elsewhere reach this one only at a public IP it holds, or the addresses above (see "--public").');
+  }
+  if (upnp) {
+    console.log(`  router:    asking it to forward ${ports.length ? `TCP ${ports.join(', ')}` : 'this machine\'s ports'} (UPnP)…`);
+    // The first answer and every later change (a renewal refused, a router back) print as they come.
+    void inst.forwardPorts((f) => {
+      for (const l of out.forwardingLines(f)) console.log(`${new Date().toISOString()} router: ${l}`);
+    }).catch((err) => console.log(`${new Date().toISOString()} router: not asked: ${err instanceof Error ? err.message : String(err)}`));
   }
   let lastLine = '';
   const timer = setInterval(() => {
@@ -286,6 +304,11 @@ const COMMANDS: Record<string, Command> = {
     console.error('Whoever holds it can join this installation: send it privately.');
     console.error('Use it on the new machine: the web app\'s "Join an existing installation" page, or "wyatt init join \'<invitation>\' --name <machine>".');
     if (inv.reach === 'issuer-only') console.error('Only this machine can admit it: keep it running until the new machine has joined.');
+    const s = await call<StatusReport>('status');
+    if (!s.addresses.some(reachableFromAnywhere)) {
+      console.error('Note: this machine has no public address yet (no --public name, no public IP, no router forward),');
+      console.error('so the invitation works only on this machine\'s own network. See "wyatt status".');
+    }
     return 0;
   },
 

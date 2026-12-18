@@ -21,7 +21,7 @@ with one works the same in the other (design/specs/domain/deployment.md).
 On a server, with Node.js 22 or later (developed on 24) and git:
 
 ```bash
-git clone <this repository> wyatterp && cd wyatterp
+git clone https://github.com/gotchoices/sereus-erp.git wyatterp && cd wyatterp
 corepack enable && yarn install && yarn build
 alias wyatt="node $PWD/apps/cli/dist/main.js"
 
@@ -78,6 +78,7 @@ A machine is set up once. To set it up again, stop it and delete its folder.
 | `--catalog-port <n>` | 4103 | The one WebSocket port every catalog on this machine is reached at. Without WebSocket (`--no-ws`) there is none, and catalogs use ports the system picks. |
 | `--public <host>` | none | The name or address machines elsewhere reach this one at. Advertised on every port above. A public IP the machine holds itself is advertised without it. |
 | `--desktop` | | A machine that is not a server: any free port, no relay service, no catalog port. |
+| `--upnp` | off | While `wyatt serve` runs, ask the router to forward the ports above (UPnP). See below. |
 
 So a server needs three ports open: 4101 to 4103 by default. `wyatt serve` prints which.
 
@@ -87,6 +88,27 @@ port forwarding.
 
 The settings are kept in `<folder>/installation.json` (`network`), which you may edit while
 the machine is stopped.
+
+### Asking the router to forward the ports (UPnP)
+
+A server behind a home or office router can ask the router to forward its ports instead of
+you forwarding them by hand: `wyatt init … --upnp` saves it (`"upnp": true` in
+`installation.json`), or `wyatt serve --upnp` asks for one run (`--no-upnp` skips it for one
+run). While `serve` runs it forwards the ports, renews them every 30 minutes, advertises the
+router's public address (or your `--public` name) on them, and removes them when it stops.
+`serve` prints what the router did, and `wyatt status` shows it under `router:`.
+
+It is off unless asked for, as it opens the machine to the internet. It does not help, and
+`serve` says so, when:
+
+* no router answers: UPnP is off on the router (often the default), or there is none;
+* the router refuses: not allowed for this machine, or another device holds the port (then
+  another outside port is used, and advertised);
+* the router is behind another NAT: carrier-grade NAT (some providers, satellite and mobile
+  links) or a second router. Machines elsewhere then reach this one through a relay only.
+
+Each failure names the ports to forward by hand and the address to forward them to. A machine
+with a public address of its own asks no router.
 
 ## Running
 
@@ -112,7 +134,7 @@ writes a system unit run as you.
 
 | Command | What it does |
 |---|---|
-| `wyatt status` | This machine, its connections, addresses and catalogs |
+| `wyatt status` | This machine, its connections, addresses and catalogs, and the router's forwarding while `serve` runs with `--upnp` |
 | `wyatt machines` | The installation's machines, by name |
 | `wyatt invite [--label <name>] [--days <n>]` | An invitation for one machine (default 7 days, at most 30). The text goes to stdout |
 | `wyatt invitations` / `wyatt withdraw <key>` | Invitations made here; withdraw one not yet used |
@@ -153,29 +175,97 @@ if no one keeps it, `wyatt remove-owner-key <its fingerprint>`. No files are cop
 identifiers, part numbers, authors and dates. To restore after losing every machine:
 `wyatt init new … --no-starter`, then `wyatt restore acme-catalog.yaml --yes`.
 
-## Deploying on a Linux server
+## Deploying on a Linux server, joined from elsewhere
 
-1. A user for it, and the code:
+A server on a Linux box behind a home or office router, and the web app on a desktop on
+another network. Commands marked **admin** run as your own account (with sudo); the rest run as
+the `wyatt` user (`sudo -iu wyatt`).
+
+**You need:**
+* The Linux box: systemd, git, and Node.js 22 or 24. A distribution's own Node is often older:
+  check `node -v`, and if needed install it from nodesource.com or with nvm (as `wyatt`).
+* The router: UPnP turned on (often a setting called UPnP or "automatic port forwarding"), or
+  TCP ports 4101–4103 forwarded by hand to the Linux box.
+* The desktop: Node.js 22 or 24, and a checkout of the **same commit** as the server.
+
+1. **Account and code.**
    ```bash
-   sudo useradd --create-home --shell /bin/bash wyatt
+   sudo corepack enable                                   # admin, once: provides yarn
+   sudo useradd --create-home --shell /bin/bash wyatt    # admin
    sudo -iu wyatt
-   git clone <this repository> wyatterp && cd wyatterp && corepack enable && yarn install && yarn build
+   git clone https://github.com/gotchoices/sereus-erp.git wyatterp && cd wyatterp
+   yarn install && yarn build                             # answer Y if asked to download yarn
+   echo "alias wyatt='node $HOME/wyatterp/apps/cli/dist/main.js'" >> ~/.bashrc && . ~/.bashrc
    ```
-2. Open the ports: `sudo ufw allow 4101:4103/tcp`. A server behind a router needs those three
-   ports forwarded to it, each to the same number, and `--public` set to the router's public
-   name or address.
-3. Set it up and install the service (as the `wyatt` user):
+2. **Set it up.** `--upnp` asks the router to forward the ports whenever the server runs.
+   Add `--public <name>` if you have a DNS name for the router's address; without one, the
+   address the router reports is advertised.
    ```bash
-   node apps/cli/dist/main.js init new --name "office server" --company "Acme" --public erp.example.com
-   node apps/cli/dist/main.js service > ~/.config/systemd/user/wyatt.service   # mkdir -p ~/.config/systemd/user first
-   systemctl --user daemon-reload && systemctl --user enable --now wyatt
-   sudo loginctl enable-linger wyatt
+   wyatt init new --name "office server" --company "Acme" --upnp
    ```
-4. `journalctl --user -u wyatt -f` shows its log, and `wyatt status` its state.
+3. **Try it in the foreground.**
+   ```bash
+   wyatt serve
+   ```
+   Within about 15 seconds it prints `router: forwarding every port`, then the ports and the
+   public address. If it prints `router: not forwarding`, the next line says why and what to
+   do. Either turn UPnP on in the router and try again, or forward TCP 4101–4103 by hand to the
+   address it names; then, with the server stopped, edit `~/.wyatt/installation.json`: set
+   `"upnp": false` and `"publicHosts": ["/ip4/<public address>"]` (or `["/dns4/<name>"]`).
+   Stop it with Ctrl-C.
+4. **Run it as a service.**
+   ```bash
+   wyatt service --system > ~/wyatt.service
+   exit
+   sudo cp ~wyatt/wyatt.service /etc/systemd/system/wyatt.service   # admin
+   sudo systemctl daemon-reload && sudo systemctl enable --now wyatt  # admin
+   sudo journalctl -u wyatt -f                                        # admin: its log
+   ```
+   If the box runs a firewall: `sudo ufw allow 4101:4103/tcp` (admin).
+5. **A recovery key, and an invitation.**
+   ```bash
+   sudo -iu wyatt
+   wyatt status                                             # router: forwarding every port
+   wyatt owner-grant --label "recovery" --backup            # print it, keep it offline
+   wyatt invite --label "my desktop" > invite.txt
+   ```
+   If `invite` adds a note that the server has no public address yet, the invitation works only
+   on the server's own network: fix forwarding first (`wyatt status`), then invite again.
+6. **Join from the desktop.** In the desktop's checkout, at the server's commit:
+   ```bash
+   git pull && yarn install && yarn build
+   cd apps/web && WYATT_HOME=~/.wyatt-trial yarn app
+   ```
+   Open http://localhost:5180, choose **Join an existing installation**, name the desktop and
+   paste the text of `invite.txt`. The catalog copies over and the app opens on it.
+   `WYATT_HOME` picks a folder of its own, so a folder you already use is left alone.
+7. **Check.** In the web app, Settings lists both machines. A family added in the web app
+   appears on the server (`wyatt families`), and one added on the server appears in the web
+   app.
+
+The desktop needs no port forwarding: it reaches the server at its public address, and the
+server reaches it through a relay slot the desktop holds on the server.
 
 The folder (`~/.wyatt`) holds the machine's identity and owner key: keep it private (it is
 created readable only by its user). A lost server is replaced by inviting a new one, not by
 restoring its folder.
+
+**If it does not work:**
+* `wyatt status` on the server shows the router's answer under `router:`, and the addresses it
+  advertises under `reachable:`. One should be the public address or name.
+* From the desktop, before joining: `nc -vz <public address> 4101` (and 4102, 4103) should
+  say the connection succeeded. If not, the ports do not reach the server.
+* No router answered: UPnP is off on the router. Turn it on, or forward the ports by hand.
+* "Behind another NAT": the router's own address is not public (some providers, satellite or
+  mobile links, or a second router). Nothing on this network can make the server reachable;
+  it needs a machine with a public address (a small VPS) as the server instead.
+* The router's public address can change (most home connections). The server notices within 30
+  minutes and advertises the new one, but an invitation made before names the old one. A DNS
+  name (`--public`, kept current by the router's dynamic DNS) avoids this.
+* The join on the desktop gives up after 3 minutes with no machine answering: the server is
+  not reachable from there. Check the above, and that both run the same commit. A join that
+  fails sets nothing up: join again once it is fixed (with a new invitation if the server
+  says the old one was used).
 
 **Reachability.** Machines reach each other by any means libp2p offers (deployment.md §8). A
 server with a public address and its three ports open is reachable from anywhere: the party on
@@ -186,8 +276,10 @@ alone, and syncs when it can.
 ## Upgrading
 
 ```bash
+sudo -iu wyatt
 cd wyatterp && git pull && yarn install && yarn build
-systemctl --user restart wyatt
+exit
+sudo systemctl restart wyatt        # admin
 ```
 
 Upgrade every machine of the installation together: machines on different Sereus releases do

@@ -1,6 +1,6 @@
 /** Printing for people: tables and the status summary. `--json` bypasses all of it. */
 import { stringify } from 'yaml';
-import type { StatusReport } from '@wyatt/node';
+import type { ForwardingStatus, StatusReport } from '@wyatt/node';
 
 export function json(value: unknown): number {
   console.log(JSON.stringify(value, null, 2));
@@ -32,7 +32,26 @@ export function status(s: StatusReport): void {
   console.log(`connected: ${s.connected} other machine(s)`);
   for (const a of s.addresses) console.log(`reachable: ${a}`);
   if (s.catalogPort) console.log(`catalogs:  on WebSocket port ${s.catalogPort}`);
+  if (s.portForwarding) for (const l of forwardingLines(s.portForwarding)) console.log(`router:    ${l}`);
   strands(s);
+}
+
+const FORWARDING: Record<ForwardingStatus['state'], string> = {
+  searching: 'looking for the router (UPnP)…',
+  forwarded: 'forwarding every port',
+  partial: 'forwarding some ports',
+  failed: 'not forwarding',
+  'not-needed': 'not asked: this machine holds a public address; allow the ports in its firewall',
+  stopped: 'stopped: any forwards it made are removed',
+};
+
+/** Port forwarding in a few lines: what the router does, and what is wrong if anything. */
+export function forwardingLines(f: ForwardingStatus): string[] {
+  const lines = [FORWARDING[f.state] + (f.router ? ` (router ${f.router.host}, this machine ${f.router.lanAddress})` : '')];
+  const fwd = f.ports.filter((p) => p.externalPort !== null).map((p) => (p.externalPort === p.port ? `${p.port}` : `${p.port} as ${p.externalPort}`));
+  if (fwd.length) lines.push(`TCP ${fwd.join(', ')}${f.advertisedHosts.length ? ` at ${f.advertisedHosts.map((h) => h.replace(/^\/(ip4|ip6|dns4)\//, '')).join(', ')}` : ''}`);
+  if (f.problem) lines.push(f.problem);
+  return lines;
 }
 
 export function strands(s: StatusReport): void {

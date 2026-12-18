@@ -1,0 +1,37 @@
+{
+  "name": "@wyatt/cadre-nat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ask the local router (UPnP) to forward a Sereus node's ports, keep the leases renewed, tell the node where it is reachable, and report plainly when the router will not. Written to move into the Sereus repository unchanged.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@runonflux/nat-upnp": "3.1.1"
+  },
+  "peerDependencies": {
+    "@serfab/cadre-core": "^2.5.0"
+  },
+  "devDependencies": {
+    "@serfab/cadre-core": "2.5.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.17"
+  }
+}

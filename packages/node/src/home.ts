@@ -38,6 +38,12 @@ export interface NetworkSettings {
   relays: string[];
   /** Serve as a relay for the party's other machines. On for servers. */
   relayServer: boolean;
+  /**
+   * While `wyatt serve` runs, ask the router (UPnP) to forward this machine's ports, renew the
+   * forwards, and advertise the public address and ports it got (deployment.md §8). Off unless
+   * asked for: many routers refuse, and forwarding opens the machine to the internet.
+   */
+  upnp: boolean;
 }
 
 export interface Settings {
@@ -131,6 +137,8 @@ export interface NetworkOptions {
   strandWsPort?: number | null;
   relays?: string[];
   relayServer?: boolean;
+  /** Ask the router to forward the ports while serving. */
+  upnp?: boolean;
 }
 
 /**
@@ -151,6 +159,7 @@ export function defaultNetwork(role: NetworkRole, o: NetworkOptions = {}): Netwo
     announce: [],
     relays: o.relays ?? [],
     relayServer: o.relayServer ?? role === 'server',
+    upnp: o.upnp ?? false,
   };
 }
 

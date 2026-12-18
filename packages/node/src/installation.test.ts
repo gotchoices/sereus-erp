@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { Installation, InstallationError } from './installation.js';
 import type { NetworkSettings } from './home.js';
+import type { Gateway } from '@wyatt/cadre-nat';
 
 /** A port free now, for the server's shared catalog port (it must be named, and kept across restarts). */
 async function freePort(): Promise<number> {
@@ -23,17 +24,31 @@ async function freePort(): Promise<number> {
 }
 const strandPort = await freePort();
 
+/** A router that forwards whatever it is asked, at 81.2.3.4, so no test searches the real network. */
+const forwarded = new Map<number, number>();
+const router: Gateway = {
+  discover: async () => ({ host: '192.168.1.1', lanAddress: '192.168.1.20' }),
+  map: async (inside, outside) => { forwarded.set(outside, inside); },
+  mapAny: async () => { throw new Error('not used'); },
+  unmap: async (outside) => { forwarded.delete(outside); },
+  externalIp: async () => '81.2.3.4',
+  close: () => {},
+};
+
 /** A server listens on TCP and WebSocket and serves its catalogs on one shared WebSocket port, as `wyatt serve` does. */
 const loopback = (relayServer: boolean): NetworkSettings => relayServer
-  ? { listen: ['/ip4/127.0.0.1/tcp/0', '/ip4/127.0.0.1/tcp/0/ws'], publicHosts: [], strandWsPort: strandPort, announce: [], relays: [], relayServer }
-  : { listen: ['/ip4/127.0.0.1/tcp/0'], publicHosts: [], strandWsPort: null, announce: [], relays: [], relayServer };
+  ? { listen: ['/ip4/127.0.0.1/tcp/0', '/ip4/127.0.0.1/tcp/0/ws'], publicHosts: [], strandWsPort: strandPort, announce: [], relays: [], relayServer, upnp: false }
+  : { listen: ['/ip4/127.0.0.1/tcp/0'], publicHosts: [], strandWsPort: null, announce: [], relays: [], relayServer, upnp: false };
 
 const homes: string[] = [];
 const open: Installation[] = [];
 async function machine(name: string, relayServer = false, home?: string): Promise<Installation> {
   const dir = home ?? (await mkdtemp(join(tmpdir(), `wyatt-${name}-`)));
   if (!home) homes.push(dir);
-  const inst = await Installation.open({ home: dir, network: loopback(relayServer), log: (l) => console.info(`[${name}] ${l}`) });
+  const inst = await Installation.open({
+    home: dir, network: loopback(relayServer), log: (l) => console.info(`[${name}] ${l}`),
+    portForwarding: { gateway: router, publicIpProbe: null, interfaces: () => ({}) },
+  });
   open.push(inst);
   return inst;
 }
@@ -117,6 +132,17 @@ describe('an installation of several machines', () => {
       return m.length === 2 && m.every((x) => x.label) ? m : null;
     }, 'both machines named');
     expect(machines.map((m) => m.label).sort()).toEqual(['front desk', 'office server']);
+  });
+
+  it('forwards the server\'s catalog port on the router and advertises it while serving', async () => {
+    const changes: string[] = [];
+    const f = await server.forwardPorts((s) => changes.push(s.state));
+    expect(f).toMatchObject({ state: 'forwarded', publicIp: '81.2.3.4', advertisedHosts: ['/ip4/81.2.3.4'] });
+    expect(forwarded.get(strandPort)).toBe(strandPort);
+    expect((await server.status()).portForwarding?.state).toBe('forwarded');
+    expect(server.node!.getPublicReach()).toMatchObject({ hosts: ['/ip4/81.2.3.4'] });
+    expect(changes).toEqual(['forwarded']);
+    expect((await desk.status()).portForwarding).toBeNull();
   });
 
   it('makes the desktop an owner with a grant', async () => {

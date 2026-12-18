@@ -141,7 +141,11 @@ left child rows behind, silently, while the same schema in memory deleted them.
 * §2 is still open. Sereus now has its own ticket for it,
   `backlog/bug-nothing-checks-which-app-a-joined-strand-belongs-to.md`, which covers request 1
   (and the invitation's `sAppId`). Requests 2–5 are not ticketed. WyattERP's `sAppId` strand
-  filter keeps it safe while it shares no cadre with Bonum.
+  filter keeps it safe while it shares no cadre with Bonum. No GitHub issue was filed: the
+  ticket already says what we need (refuse a claim whose sApp differs from the strand
+  header's, per strand), and our test adds only run-time confirmation. File one, citing the
+  ticket, when WyattERP and Bonum first share a cadre, or if the ticket's fix would
+  check per node rather than per strand.
 * §3 and §4 are unchanged.
 * **File storage** (STATUS, Q41) now has a Sereus answer: `blobref` / `contentref` columns with
   `StrandDatabase.blobs` (Sereus docs/strands/blobs.md). An always-on machine holds every blob;

@@ -16,6 +16,7 @@ on `ser/chat` (see `ser/chat/docs/app-family.md`):
 | `packages/domain` | `@wyatt/domain` | IDs (ULID), integer quantity and money arithmetic, partnames |
 | `packages/bom-engine` | `@wyatt/bom-engine` | The parametric BOM engine. Only the request types and a stub `explode` so far |
 | `packages/core` | `@wyatt/core` | Control logic per module strand: one folder and one entry point per module (`@wyatt/core/catalog`), shared results and SQL helpers at the root, and the multi-strand test (`src/multi-strand/`) |
+| `packages/cadre-nat` | `@wyatt/cadre-nat` | Router port forwarding (UPnP) for a running Sereus node, used by `wyatt serve --upnp`. No WyattERP code: meant to move into Sereus ([README](../packages/cadre-nat/README.md)) |
 | `packages/node` | `@wyatt/node` | One installation on a machine: its Sereus node, folder, keys and strands. Shared by the web app and the `wyatt` command |
 | `apps/cli` | `@wyatt/cli` | The `wyatt` command: set up and run a server, manage an installation ([README](../apps/cli/README.md)) |
 | `apps/web` | `@wyatt/web` | The web app (SvelteKit), appeus target `web` |
@@ -222,8 +223,26 @@ needs no cross-strand joins, postings or Bonum.
          desktop then caught up in 10 s and writes went both ways. A fresh 2.5 server with
          `--public`, the web app joining through /setup, and a CLI desktop joining and
          exporting.
-     * ⬜ Owner trial: stand up a server (apps/cli/README.md, "Deploying on a Linux server"),
-       join the web app to it from a desktop elsewhere. Not yet tried across real networks
+     * ✅ Router forwarding (UPnP), December 2026: `wyatt init --upnp` or `wyatt serve --upnp`
+       asks the router to forward the server's ports while it serves, renews them, advertises
+       the public address and outside ports it got, removes them on stop, and reports each
+       failure with what to do (deployment.md §8). Off by default. The work is in
+       `packages/cadre-nat`, written to move into Sereus as is.
+       * ⬜ **Later: offer `packages/cadre-nat` to Sereus** as a package (`@serfab/cadre-nat`)
+         that cadre-host can call per child (`keepOnStop`, `ports`) and any Node app can use
+         alone. Wait until it has forwarded on a real router (the owner trial). Ask the owner
+         before submitting anything; the README's last section is the pitch.
+       * `wyatt invite` notes when the server has no public address yet, so an invitation that
+         works only on the server's own network is caught before it is sent.
+       * Tested: the module's 14 tests against a stand-in router (conflicts, refusals, no
+         router, behind another NAT, a public interface, renewal), and the installation test
+         forwarding the server's catalog port. On this LAN no router answered a UPnP search,
+         so a real router's forward is untried: part of the owner trial.
+       * The installation test timed out once in `startNew`, before forwarding ran, and passed
+         on the next two runs (the intermittent hang seen at the 2.5 move).
+     * ⬜ Owner trial: stand up a server on a Linux box behind a UPnP router (apps/cli/README.md,
+       "Deploying on a Linux server, joined from elsewhere"), join the web app to it from a
+       desktop on another network. Not yet tried across real networks
        (NAT, firewall, a public name): only loopback and one LAN.
      * ⬜ Left from the stories: QR codes for invitations and grants (text only now);
        removing a strand in the web app (the call exists); another company's strands
@@ -328,6 +347,7 @@ The reasoning is in [Design.md](Design.md).
 | One implementation of "an installation on this machine" (`@wyatt/node`) under both the web app and the `wyatt` command, so either can start, join or manage what the other set up. The `wyatt` command does machines and keys itself rather than leaving them to Sereus's `cadre` | agent, November 2026 (slices 7–11) |
 | A server runs `wyatt serve`: fixed ports, a public name, and a circuit relay for the party; desktops (the web app) reserve a slot on it when they join, so they need no port forwarding | agent, November 2026; owner's "reachable via libp2p means" |
 | Build on Sereus 2.5. A server is a `server`-class node with a shared catalog port (4103) and its public name declared as `publicHosts`; the web app is a `device` | agent, December 2026 (owner: "proceed") |
+| Router forwarding (UPnP) runs inside `wyatt serve`, opt-in, as a separate package (`packages/cadre-nat`) that can move into Sereus. Inside the server rather than a separate command, because only the running node can be told the public address and outside ports it got | owner and agent, December 2026 |
 | A strand's name, purpose and company, and the machines' names, are kept in the catalog strand (`About`, `Machine`) until a party-wide strand exists | agent, November 2026 (deployment.md §4, §7) |
 | A new installation or catalog is offered a starting set of units, classes and operations, on by default | owner, November 2026 (product-05 Q4) |
 

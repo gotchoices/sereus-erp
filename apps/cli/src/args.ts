@@ -8,7 +8,7 @@ export interface Parsed {
 }
 
 /** Options that take no value. */
-const FLAGS = new Set(['json', 'no-starter', 'desktop', 'no-ws', 'backup', 'accept-loss', 'yes', 'system', 'help']);
+const FLAGS = new Set(['json', 'no-starter', 'desktop', 'no-ws', 'backup', 'accept-loss', 'yes', 'system', 'help', 'upnp', 'no-upnp']);
 
 export function parseArgs(argv: string[]): Parsed {
   const positional: string[] = [];
