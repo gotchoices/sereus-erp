@@ -16,7 +16,7 @@ export const load: LayoutServerLoad = async ({ url }) => {
 	const st = await installationStatus();
 	const path = url.pathname;
 	const ready = st.phase === 'running' && st.current !== null;
-	if (!ready && !path.startsWith('/setup')) {
+	if (!ready && !path.startsWith('/setup') && !path.startsWith('/guide')) {
 		if (st.phase === 'running' && st.needsChoice) {
 			if (!path.startsWith('/settings')) redirect(303, '/settings?choose=1#strands');
 		} else {

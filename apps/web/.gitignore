@@ -3,3 +3,6 @@ node_modules
 /.svelte-kit
 # This machine's Sereus node: keys, blocks and journals (WYATT_HOME default).
 /.wyatt
+# Paraglide output, compiled from messages/ (vite plugin, or yarn i18n)
+/src/lib/paraglide
+/project.inlang/cache

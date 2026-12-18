@@ -7,6 +7,9 @@
 	--accent: #1f5fbf;
 	--highlight: #fff6cc;
 	--danger: #b3261e;
+	--note-bg: #f2f6fc;
+	--draft: #8a5a00;
+	--draft-bg: #fff4dc;
 	color-scheme: light dark;
 	font-family: system-ui, -apple-system, sans-serif;
 	font-size: 15px;
@@ -20,6 +23,9 @@
 		--accent: #7aa7ff;
 		--highlight: #3a3310;
 		--danger: #ff8a80;
+		--note-bg: #111a2a;
+		--draft: #ffc766;
+		--draft-bg: #2a2110;
 	}
 }
 body { margin: 0; background: var(--bg); color: var(--text); }

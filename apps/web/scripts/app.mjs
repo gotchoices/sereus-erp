@@ -79,7 +79,7 @@ function newest(paths) {
 		const s = statSync(p);
 		if (!s.isDirectory()) return void (t = Math.max(t, s.mtimeMs));
 		for (const e of readdirSync(p, { withFileTypes: true })) {
-			if (e.name === 'node_modules' || e.name === '.svelte-kit' || e.name === 'testing' || e.name.startsWith('.')) continue;
+			if (e.name === 'node_modules' || e.name === '.svelte-kit' || e.name === 'paraglide' || e.name === 'testing' || e.name.startsWith('.')) continue;
 			if (/\.(test|spec)\.[cm]?[jt]s$/.test(e.name)) continue;
 			visit(join(p, e.name));
 		}
@@ -93,7 +93,7 @@ function buildIfStale() {
 	const stalePackage = packages.some((p) => existsSync(join(p, 'src')) && newest([join(p, 'src'), join(p, 'package.json')]) > newest([join(p, 'dist')]));
 	if (stalePackage) return yarn(['build'], 'building WyattERP (first run or after an update; a minute or two)');
 	const built = newest([join(web, 'build', 'index.js')]);
-	const sources = newest([join(web, 'src'), join(web, 'static'), join(web, 'package.json'), join(web, 'svelte.config.js'), join(web, 'vite.config.ts'), ...packages.map((p) => join(p, 'dist'))]);
+	const sources = newest([join(web, 'src'), join(web, 'static'), join(web, 'messages'), join(web, 'project.inlang'), join(web, 'package.json'), join(web, 'svelte.config.js'), join(web, 'vite.config.ts'), ...packages.map((p) => join(p, 'dist'))]);
 	if (sources > built) yarn(['workspace', '@wyatt/web', 'build'], 'building the web app (after an update; under a minute)');
 }
 

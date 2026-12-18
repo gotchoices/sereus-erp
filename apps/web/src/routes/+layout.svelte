@@ -1,34 +1,51 @@
 <script lang="ts">
+	/**
+	 * The shell (design/specs/web/navigation.md, "Shell"): sections, the catalog's name, one
+	 * search, the Guide, connection status and Settings.
+	 */
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
 	import { page } from '$app/state';
+	import { m } from '$lib/i18n';
 	import '../app.css';
 
 	let { data, children }: { data: LayoutData; children: Snippet } = $props();
 	const q = (path: string) => (data.keep ? `${path}?${data.keep}` : path);
+	const ready = $derived(!data.setup || data.setup.ready);
+	const on = (prefix: string) => (page.url.pathname.startsWith(prefix) ? 'page' : undefined);
+	const searched = $derived(page.url.pathname === '/product/search' ? (page.url.searchParams.get('q') ?? '') : '');
 </script>
 
 <header class="topbar">
 	<a class="brand" href={q('/')}>WyattERP</a>
-	<nav aria-label="Modules">
-		{#if !data.setup || data.setup.ready}
-			<a href={q('/product')} class="section" aria-current={page.url.pathname.startsWith('/product') ? 'page' : undefined}>Product</a>
+	<nav aria-label={m.shell_sections()}>
+		{#if ready}
+			<a href={q('/product')} class="section" aria-current={on('/product')}>{m.shell_product()}</a>
 		{/if}
 	</nav>
+	{#if ready}
+		<form class="search" method="GET" action="/product/search" role="search">
+			{#if data.status.variant}<input type="hidden" name="variant" value={data.status.variant} />{/if}
+			<input type="search" name="q" value={searched} placeholder={m.search_placeholder()} aria-label={m.search_label()} title={m.search_hint()} />
+		</form>
+	{:else}
+		<span class="search"></span>
+	{/if}
 	{#if data.status.strandName}
-		<a class="strand" href="/settings#strands" title={`${data.status.company ?? ''} catalog; this machine is “${data.status.machineLabel ?? ''}”`}>{data.status.strandName}</a>
+		<a class="strand" href="/settings#strands" title={m.shell_catalog_title({ company: data.status.company ?? '', machine: data.status.machineLabel ?? '' })}>{data.status.strandName}</a>
 	{/if}
 	{#if data.status.label}<span class="label">{data.status.label}</span>{/if}
 	<span class="status" title={data.status.peerId ?? ''}>
 		{#if data.status.mode === 'memory'}
-			In-memory catalog ({data.status.variant})
+			{m.shell_status_memory({ variant: data.status.variant ?? '' })}
 		{:else if data.status.connected}
-			Connected
+			{m.shell_status_connected()}
 		{:else}
-			This device only
+			{m.shell_status_alone()}
 		{/if}
 	</span>
-	{#if !data.setup || data.setup.phase === 'running'}<a href={q('/settings')} class="section" aria-current={page.url.pathname.startsWith('/settings') ? 'page' : undefined}>Settings</a>{/if}
+	<a href={q('/guide')} class="section" aria-current={on('/guide')}>{m.shell_guide()}</a>
+	{#if !data.setup || data.setup.phase === 'running'}<a href={q('/settings')} class="section" aria-current={on('/settings')}>{m.shell_settings()}</a>{/if}
 </header>
 
 <main>
@@ -39,7 +56,7 @@
 	.topbar {
 		display: flex;
 		align-items: center;
-		gap: 1.5rem;
+		gap: 1.25rem;
 		padding: 0.5rem 1rem;
 		border-bottom: 1px solid var(--border);
 	}
@@ -51,7 +68,14 @@
 	nav {
 		display: flex;
 		gap: 1rem;
+	}
+	.search {
 		flex: 1;
+		display: flex;
+	}
+	.search input {
+		width: 100%;
+		max-width: 26rem;
 	}
 	.section {
 		text-decoration: none;
@@ -84,5 +108,6 @@
 	}
 	main {
 		padding: 1rem;
+		max-width: 80rem;
 	}
 </style>
