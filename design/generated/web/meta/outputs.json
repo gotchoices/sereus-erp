@@ -48,8 +48,8 @@
         "design/specs/domain/product.md"
       ],
       "depHashes": {
-        "design/generated/web/screens/FamilyDetail.md": "f6fdbf5581afef01d8c6678ab6f28e7fceade769849a3fb76cdc5e52837f9d90",
-        "design/stories/web/product-01-start-a-family.md": "93f50190b7ff1b3216c9f34d636957940f0c977762b4fb4f0fdd2c2297367998",
+        "design/generated/web/screens/FamilyDetail.md": "0fae63b1ff9b298fb478b82c064970cdfdff89ecc19c3781fd213f9494a56f6c",
+        "design/stories/web/product-01-start-a-family.md": "3292892c02b339acd39eb4f1598f011c849ddc321bebc82fb62ea3481900b803",
         "design/stories/web/product-03-release-the-first-version.md": "0899e4fac7aca2bb7fcc77b4bc13a2ee04d71c5a8777f87428dffc6c23e5029f",
         "design/stories/web/product-04-approve-configurations.md": "d0697e69175b77a62e8390f36fc0aa8e22fb44d830f393e3a08da03380fd4912",
         "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",

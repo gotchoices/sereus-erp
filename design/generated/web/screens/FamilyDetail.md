@@ -1,5 +1,5 @@
 ---
-provides: ["screen:FamilyDetail", "component:Definition", "component:Partname", "component:ConfirmButton"]
+provides: ["screen:FamilyDetail", "component:Definition", "component:Partname", "component:ConfirmButton", "component:EditFamily"]
 mocks: []
 dependsOn:
   - design/stories/web/product-01-start-a-family.md
@@ -29,6 +29,7 @@ product-01, 03, 04, 06 and 07.
 | Read-only definition | `src/lib/components/Definition.svelte` |
 | Partname with meanings | `src/lib/components/Partname.svelte`, `src/lib/partname.ts` |
 | Confirm in place | `src/lib/components/ConfirmButton.svelte` |
+| Edit dialog | `src/lib/components/EditFamily.svelte` |
 
 ## Reads
 
@@ -47,7 +48,9 @@ operations; each BOM component's unit and description (`componentsOf`).
    - never released, defined: release it from the draft;
    - released with a draft: the draft is being prepared, the current version stays current;
    - released, no parts: approve configurations (opens ApprovePart).
-4. Other actions: edit or start a draft (with why, in its title), discard draft and delete
+4. Other actions: **Edit family…** (product-01 step 6: description, status and version-strict
+   always; name and unit until the first release, then shown fixed with why; a new name
+   redirects to the new address); edit or start a draft (with why, in its title), discard draft and delete
    family (never released) confirmed in place with a sentence saying it cannot be undone.
 5. **Definition**: "Definition, version 1 (current)" with a link to the version page, or
    "Draft, version 1: not released" in the draft color. The Definition component: spec,
@@ -69,5 +72,6 @@ operations; each BOM component's unit and description (`componentsOf`).
 |---|---|---|
 | `?/startDraft` | `versions.startDraft` | DraftEditor |
 | `?/discardDraft` | `versions.discardDraft` | stay, "Draft v1 discarded." |
+| `?/update` | `families.update` | stay, or the new address after a rename |
 | `?/remove` | `families.remove` | FamilyList |
 | `?/approve` | `parts.create` (`$lib/server/approve.ts`) | PartDetail, or the dialog with the reason |

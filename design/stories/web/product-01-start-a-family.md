@@ -19,6 +19,7 @@ Context: The class (for example `a`, assemblies) and the unit (for example `ea`)
    - If the name is malformed or already taken, the app says so in words, shows what a valid name looks like, and keeps the entry.
 4. The family opens with an empty draft, version 1, and no released version. The page says plainly what comes next: define its parameters and components (product-02), then release it (product-03).
 5. Engineer can leave and come back to the draft later, or discard it; a family never released can be deleted.
+6. Engineer can correct the family itself at any time: its description, and its status (active, restricted, obsolete). Until the first release the name and unit can be corrected too; after it, the page says why they are fixed (partnames and quantities depend on them).
 
 ## Acceptance Criteria
 - [ ] The class is taken from the name's prefix; an unknown class is refused with a clear message that names the known classes.
@@ -26,6 +27,7 @@ Context: The class (for example `a`, assemblies) and the unit (for example `ea`)
 - [ ] Discarding the only draft leaves the family with no versions.
 - [ ] A person who has never used the app can tell, from the family list alone, what it is listing and how to add to it.
 - [ ] Every term the page uses (family, class, unit, draft) has a short explanation within reach, without leaving the page.
+- [ ] A typo in a new family's name can be fixed without deleting the family.
 
 ## Questions (for the owner; the working default is used until answered)
 - Q1. On first use there may be no classes or units yet. Should starting a family let the engineer add a missing class or unit on the spot, or must they be set up first (ReferenceData)? *Default: set up first; the new-family form links there when the list is empty.*

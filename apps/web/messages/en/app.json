@@ -558,5 +558,14 @@
 	"ref_add": "Add",
 	"ref_unit_exists": "There is already a unit {code}.",
 	"ref_class_exists": "There is already a class {prefix}.",
-	"ref_op_exists": "There is already an operation {code}."
+	"ref_op_exists": "There is already an operation {code}.",
+	"edit_family_button": "Edit family…",
+	"edit_family_title": "Edit {base}",
+	"edit_family_name_hint": "Correctable until the first release: a class letter, a colon, a short name (`a:chan`).",
+	"edit_family_unit_fixed": "Fixed after the first release: BOM lines and stock count this family in its unit.",
+	"edit_family_status_hint": "Restricted: no new orders or purchases, for example while old stock is used up. Obsolete: no longer used; configurations can no longer be approved.",
+	"edit_family_strict": "Version-strict",
+	"edit_family_strict_hint": "For serialized or safety-relevant families: stock whose version is unknown may not fill demand for a particular version.",
+	"edit_family_save": "Save",
+	"edit_family_saved": "Saved."
 }

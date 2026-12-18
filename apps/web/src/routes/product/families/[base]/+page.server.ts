@@ -3,8 +3,9 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { backendFor } from '$lib/server/data';
 import { componentsOf } from '$lib/server/params';
-import { errorText } from '$lib/errors';
-import { draftHref, familiesHref } from '$lib/links';
+import { errorText, familyCreateError } from '$lib/errors';
+import type { FamilyPatch, FamilyStatus } from '@wyatt/core/catalog';
+import { draftHref, familiesHref, familyHref } from '$lib/links';
 import { approve } from '$lib/server/approve';
 import { m } from '$lib/i18n';
 
@@ -47,6 +48,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		usedIn: [...users.values()],
 		cls: classes.ok ? classes.value.find((c) => c.prefix === f.classPrefix) ?? null : null,
 		unit: units.ok ? units.value.find((u) => u.code === f.unitCode) ?? null : null,
+		units: units.ok ? units.value : [],
 	};
 };
 
@@ -68,6 +70,34 @@ export const actions: Actions = {
 		return { done: m.family_draft_discarded({ ver: fam.value.draftVer ?? 0 }) };
 	},
 	approve: ({ request, url }) => approve(request, url),
+	update: async ({ params, request, url }) => {
+		const form = await request.formData();
+		const { catalog } = await backendFor(url);
+		const fam = await catalog.families.get(params.base);
+		if (!fam.ok) return fail(404, { editError: errorText(fam.error) });
+		const f = fam.value;
+		const patch: FamilyPatch = {
+			description: String(form.get('description') ?? '').trim(),
+			status: String(form.get('status') ?? f.status) as FamilyStatus,
+			versionStrict: form.get('versionStrict') === 'on',
+		};
+		// Name and unit only before the first release (story product-01 step 6).
+		if (f.currentVer === null) {
+			const base = String(form.get('base') ?? f.base).trim();
+			if (base !== f.base) patch.base = base;
+			const unitCode = String(form.get('unitCode') ?? f.unitCode);
+			if (unitCode !== f.unitCode) patch.unitCode = unitCode;
+		}
+		const r = await catalog.families.update(f.id, patch);
+		if (!r.ok) {
+			const classes = await catalog.classes.list();
+			const text = patch.base ? familyCreateError(r.error, { base: patch.base }, classes.ok ? classes.value : []) : errorText(r.error);
+			return fail(400, { editError: text });
+		}
+		// A new name is a new address.
+		if (r.value.base !== f.base) redirect(303, familyHref(r.value.base, keepOf(url)));
+		return { done: m.edit_family_saved() };
+	},
 	remove: async ({ params, url }) => {
 		const { catalog } = await backendFor(url);
 		const fam = await catalog.families.get(params.base);

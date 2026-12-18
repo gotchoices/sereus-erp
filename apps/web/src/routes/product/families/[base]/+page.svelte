@@ -7,6 +7,7 @@
 	import type { ActionData, PageData } from './$types';
 	import ConfirmButton from '$lib/components/ConfirmButton.svelte';
 	import ApprovePart from '$lib/components/ApprovePart.svelte';
+	import EditFamily from '$lib/components/EditFamily.svelte';
 	import Crumbs from '$lib/components/Crumbs.svelte';
 	import Definition from '$lib/components/Definition.svelte';
 	import NextStep from '$lib/components/NextStep.svelte';
@@ -24,6 +25,10 @@
 	const isPackage = $derived(data.cls?.kind === 'package');
 	const approvable = $derived(f.currentVer !== null && f.status !== 'obsolete' && !isPackage);
 	let approving = $state(false);
+	let editing = $state(false);
+	$effect(() => {
+		if (form && 'editError' in form && form.editError) editing = true;
+	});
 	$effect(() => {
 		if (form && 'approveError' in form && form.approveError) approving = true;
 	});
@@ -74,6 +79,7 @@
 	{/if}
 
 	<div class="actions">
+		<button type="button" onclick={() => (editing = true)}>{m.edit_family_button()}</button>
 		{#if f.draftVer !== null && next !== 'define' && next !== 'release' && next !== 'drafting'}
 			<a class="button" href={draftHref(f.base, keep)}>{m.family_edit_draft({ ver: f.draftVer })}</a>
 		{:else if f.draftVer === null && f.currentVer !== null}
@@ -173,6 +179,8 @@
 		</table>
 	</section>
 {/if}
+
+<EditFamily family={f} units={data.units} action={act('update')} error={form && 'editError' in form ? (form.editError ?? null) : null} bind:open={editing} />
 
 <ApprovePart
 	families={[]}
