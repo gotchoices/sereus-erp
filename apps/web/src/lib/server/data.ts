@@ -13,6 +13,7 @@ import { fail, type Result } from '@wyatt/core';
 import { loadSampleCatalog, openMemoryCatalog, openStrandCatalog, type CatalogModel } from '@wyatt/core/catalog';
 import type { StatusReport } from '@wyatt/node';
 import { installation } from './node';
+import { m } from '$lib/i18n';
 
 export type DataMode = 'strand' | 'memory';
 export type Variant = 'happy' | 'empty' | 'error';
@@ -109,7 +110,7 @@ function memoryCatalog(variant: Variant): Promise<CatalogModel> {
 
 /** A catalog whose every operation fails as `unavailable`: the error variant. */
 function failing(): CatalogModel {
-	const unavailable = async (): Promise<Result<never>> => fail('unavailable', 'The catalog could not be reached (error variant).');
+	const unavailable = async (): Promise<Result<never>> => fail('unavailable', m.strand_error_variant());
 	const group = new Proxy({}, { get: () => unavailable });
 	return new Proxy({}, { get: () => group }) as CatalogModel;
 }

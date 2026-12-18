@@ -8,6 +8,7 @@ import type { InvitationReport, MachineReport, OwnerKeyReport, StatusReport } fr
 import type { Actions, PageServerLoad } from './$types';
 import { dataMode, installationStatus } from '$lib/server/data';
 import { installation } from '$lib/server/node';
+import { m } from '$lib/i18n';
 
 async function guard<T>(read: () => Promise<T>): Promise<T | null> {
 	try {
@@ -33,7 +34,7 @@ export const load: PageServerLoad = async ({ url }) => {
 			choose: url.searchParams.has('choose'),
 		};
 	} catch (err) {
-		return { status: null, machines: null, invitations: null, ownerKeys: null, error: `This machine's node is not running: ${err instanceof Error ? err.message : String(err)}`, choose: false };
+		return { status: null, machines: null, invitations: null, ownerKeys: null, error: m.settings_node_down({ error: err instanceof Error ? err.message : String(err) }), choose: false };
 	}
 };
 
@@ -71,7 +72,7 @@ export const actions: Actions = {
 	redeemGrant: ({ request }) => act('redeem', async (f) => (await installation()).redeemOwnerGrant(text(f, 'grant')), request),
 	exportKey: ({ request }) => act('export-key', async (f) => {
 		const passphrase = text(f, 'passphrase');
-		if (passphrase.length < 8) throw new Error('Choose a passphrase of at least 8 characters to lock the export.');
+		if (passphrase.length < 8) throw new Error(m.settings_passphrase_short());
 		return (await installation()).exportOwnerKey({ passphrase, label: text(f, 'label') || undefined });
 	}, request),
 	removeOwnerKey: ({ request }) => act('owner-keys', async (f) => (await installation()).removeOwnerKey(text(f, 'key')), request),
@@ -84,7 +85,7 @@ export const actions: Actions = {
 
 	restore: ({ request }) => act('restore', async (f) => {
 		const file = f.get('file');
-		if (!(file instanceof File) || file.size === 0) throw new Error('Choose an export file.');
+		if (!(file instanceof File) || file.size === 0) throw new Error(m.settings_choose_file());
 		const yaml = await file.text();
 		const inst = await installation();
 		if (f.get('confirm') !== 'yes') return { preview: inst.describeExport(yaml), yaml };

@@ -9,12 +9,14 @@
 	import type { ActionData, PageData } from './$types';
 	import { page } from '$app/state';
 	import ConfirmButton from '$lib/components/ConfirmButton.svelte';
+	import Term from '$lib/components/Term.svelte';
+	import { m, rich, num, dayTime, list } from '$lib/i18n';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const s = $derived(data.status);
 	const variant = $derived(page.data.status?.variant ?? null);
 	const owner = $derived(Boolean(s?.owner));
-	const others = $derived(data.machines?.filter((m) => !m.self) ?? []);
+	const others = $derived(data.machines?.filter((x) => !x.self) ?? []);
 	const waiting = $derived(data.invitations?.filter((i) => i.live && !i.withdrawn && i.used === 0) ?? []);
 	const result = (section: string) => (form?.section === section ? form : null);
 	const ok = (section: string) => {
@@ -38,58 +40,60 @@
 		}
 	}
 	function ago(ms: number | null): string {
-		if (ms === null) return 'not yet';
+		if (ms === null) return m.settings_not_yet();
 		const sec = Math.max(0, Math.round((Date.now() - ms) / 1000));
-		if (sec < 60) return 'just now';
-		if (sec < 3600) return `${Math.round(sec / 60)} min ago`;
-		if (sec < 86400) return `${Math.round(sec / 3600)} h ago`;
-		return `${Math.round(sec / 86400)} days ago`;
+		if (sec < 60) return m.settings_just_now();
+		if (sec < 3600) return m.settings_minutes_ago({ count: num(Math.round(sec / 60)) });
+		if (sec < 86400) return m.settings_hours_ago({ count: num(Math.round(sec / 3600)) });
+		const days = Math.round(sec / 86400);
+		return m.settings_days_ago({ count: num(days), n: days });
 	}
-	const when = (iso: string | null) => (iso ? new Date(iso.endsWith('Z') ? iso : iso + 'Z').toLocaleString() : 'never');
+	const when = (iso: string | null) => (iso ? dayTime(iso.endsWith('Z') ? iso : iso + 'Z') : m.settings_never());
+	const counted = (fn: (i: { count: string; n: number }) => string, n: number) => fn({ count: num(n), n });
 	let removing: string | null = $state(null);
 	let editing: string | null = $state(null);
 </script>
 
-<svelte:head><title>Settings · WyattERP</title></svelte:head>
+<svelte:head><title>{m.settings_title()} · WyattERP</title></svelte:head>
 
-<h1>Settings</h1>
+<h1>{m.settings_title()}</h1>
 
-{#snippet copyable(value: string, label = 'Copy')}
-	<button type="button" class="small" onclick={() => copy(value)}>{copied === value ? 'Copied' : label}</button>
+{#snippet copyable(value: string, label = m.settings_copy())}
+	<button type="button" class="small" onclick={() => copy(value)}>{copied === value ? m.settings_copied() : label}</button>
 {/snippet}
 
 {#snippet secret(value: string, warning: string)}
 	<div class="secret">
 		<p class="warn">{warning}</p>
 		<textarea readonly rows="4" class="mono small">{value}</textarea>
-		{@render copyable(value, 'Copy text')}
+		{@render copyable(value, m.settings_copy_text())}
 	</div>
 {/snippet}
 
 {#if data.error}
-	<p class="error" role="alert">{data.error}</p>
+	<p class="error" role="alert">{@html rich(data.error)}</p>
 {:else if !s}
-	<p>This app is running on an in-memory catalog{variant ? ` (variant ${variant})` : ''}. There is no machine, strand or installation.</p>
+	<p>{variant ? m.settings_memory_variant({ variant }) : m.settings_memory()}</p>
 {:else}
-	<nav class="toc">
-		<a href="#machine">This machine</a> · <a href="#machines">Machines</a> · <a href="#owner-keys">Owner keys</a> ·
-		<a href="#strands">Catalogs</a> · <a href="#backup">Backup</a>
+	<nav class="toc" aria-label={m.settings_toc_label()}>
+		<a href="#machine">{m.settings_this_machine()}</a> · <a href="#machines">{m.settings_machines()}</a> · <a href="#owner-keys">{m.settings_owner_keys()}</a> ·
+		<a href="#strands">{m.settings_catalogs()}</a> · <a href="#backup">{m.settings_backup()}</a>
 	</nav>
 
 	<!-- settings-01 -->
 	<section id="machine">
-		<h2>This machine</h2>
+		<h2><Term id="machine">{m.settings_this_machine()}</Term></h2>
 		<dl>
-			<dt>Name</dt><dd>{s.machineLabel}</dd>
-			<dt>ID</dt><dd><span class="mono" title={s.peerId ?? ''}>{short(s.peerId ?? '')}</span>{#if s.peerId}{@render copyable(s.peerId)}{/if}</dd>
-			<dt>Role</dt><dd>{s.owner ? 'Owner: holds an owner key of the installation' : 'Member'}</dd>
-			<dt>Installation</dt><dd>{s.origin === 'founded' ? 'Started on this machine' : 'Joined by invitation'}</dd>
-			<dt>Connected</dt>
-			<dd>{#if others.length === 0}No other machines yet.{:else}{s.connected} of {others.length} other {others.length === 1 ? 'machine' : 'machines'}{/if}</dd>
-			<dt>Data folder</dt><dd class="mono small">{s.home}</dd>
-			<dt>Reachable at</dt>
+			<dt>{m.settings_name()}</dt><dd>{s.machineLabel}</dd>
+			<dt>{m.settings_id()}</dt><dd><span class="mono" title={s.peerId ?? ''}>{short(s.peerId ?? '')}</span>{#if s.peerId}{@render copyable(s.peerId)}{/if}</dd>
+			<dt>{m.settings_role()}</dt><dd>{s.owner ? m.settings_role_owner() : m.settings_role_member()}</dd>
+			<dt><Term id="installation">{m.settings_installation()}</Term></dt><dd>{s.origin === 'founded' ? m.settings_origin_founded() : m.settings_origin_joined()}</dd>
+			<dt>{m.settings_connected()}</dt>
+			<dd>{#if others.length === 0}{m.settings_connected_none()}{:else}{m.settings_connected_count({ connected: num(s.connected), total: num(others.length), n: others.length })}{/if}</dd>
+			<dt>{m.settings_data_folder()}</dt><dd class="mono small">{s.home}</dd>
+			<dt>{m.settings_reachable()}</dt>
 			<dd class="addresses">
-				{#if s.addresses.length === 0}<span class="muted">Not listening: other machines cannot reach this one directly.</span>
+				{#if s.addresses.length === 0}<span class="muted">{m.settings_not_listening()}</span>
 				{:else}<ul class="mono small">{#each s.addresses as a (a)}<li>{a}</li>{/each}</ul>{/if}
 			</dd>
 		</dl>
@@ -97,37 +101,33 @@
 
 	<!-- settings-03 -->
 	<section id="machines">
-		<h2>Machines</h2>
-		<p class="help">
-			The installation's machines each keep a copy of its data. Add one with an invitation; remove one you no longer use.
-			To move to a new machine, invite it, wait until its copy shows as ready here, then remove the old one
-			(and give the new one owner rights first if the old one was an owner).
-		</p>
-		{#if failed('machines')}<p class="error" role="alert">{failed('machines')}</p>{/if}
+		<h2><Term id="machine">{m.settings_machines()}</Term></h2>
+		<p class="help">{m.settings_machines_help()}</p>
+		{#if failed('machines')}<p class="error" role="alert">{@html rich(failed('machines') ?? '')}</p>{/if}
 		{#if data.machines === null}
-			<p class="muted">The machine list could not be read.</p>
+			<p class="muted">{m.settings_machines_unreadable()}</p>
 		{:else}
 			<table>
-				<thead><tr><th>Name</th><th>ID</th><th>Connected</th><th>Last heard from</th><th></th></tr></thead>
+				<thead><tr><th>{m.settings_name()}</th><th>{m.settings_id()}</th><th>{m.settings_connected()}</th><th>{m.settings_col_last_heard()}</th><th></th></tr></thead>
 				<tbody>
-					{#each data.machines as m (m.peerId)}
+					{#each data.machines as mc (mc.peerId)}
 						<tr>
-							<td>{m.label ?? 'unnamed'}{#if m.self}<span class="muted small"> (this machine)</span>{/if}</td>
-							<td><span class="mono small" title={m.peerId}>{short(m.peerId)}</span></td>
-							<td>{m.self ? '' : m.connected ? 'yes' : 'no'}</td>
-							<td>{m.self ? '' : ago(m.lastHeard)}</td>
+							<td>{mc.label ?? m.settings_unnamed()}{#if mc.self}{" "}<span class="muted small">{m.settings_is_this_machine()}</span>{/if}</td>
+							<td><span class="mono small" title={mc.peerId}>{short(mc.peerId)}</span></td>
+							<td>{mc.self ? '' : mc.connected ? m.yes() : m.no()}</td>
+							<td>{mc.self ? '' : ago(mc.lastHeard)}</td>
 							<td class="row-tools">
-								{#if owner && !m.self}
-									{#if removing === m.peerId}
+								{#if owner && !mc.self}
+									{#if removing === mc.peerId}
 										<form method="POST" action="?/removeMachine" use:enhance class="inline">
-											<input type="hidden" name="peerId" value={m.peerId} />
-											<span class="small">Remove “{m.label ?? short(m.peerId)}”? It stops syncing. An owner key it holds is removed separately, under Owner keys.</span>
-											<label class="small"><input type="checkbox" name="acceptLoss" /> Remove even if it may hold the only copy</label>
-											<button class="danger">Remove</button>
-											<button type="button" onclick={() => (removing = null)}>Cancel</button>
+											<input type="hidden" name="peerId" value={mc.peerId} />
+											<span class="small">{m.settings_remove_machine_ask({ name: mc.label ?? short(mc.peerId) })}</span>
+											<label class="small"><input type="checkbox" name="acceptLoss" /> {m.settings_accept_loss()}</label>
+											<button class="danger">{m.remove()}</button>
+											<button type="button" onclick={() => (removing = null)}>{m.cancel()}</button>
 										</form>
 									{:else}
-										<button type="button" class="small" onclick={() => (removing = m.peerId)}>Remove…</button>
+										<button type="button" class="small" onclick={() => (removing = mc.peerId)}>{m.settings_remove_more()}</button>
 									{/if}
 								{/if}
 							</td>
@@ -138,37 +138,36 @@
 		{/if}
 
 		{#if owner}
-			<h3>Invite a machine</h3>
+			<h3><Term id="invitation">{m.settings_invite_title()}</Term></h3>
 			<form method="POST" action="?/invite" use:enhance class="row">
-				<label>For <input name="label" placeholder="shop laptop" class="mid" /></label>
-				<label>Valid for <input name="days" type="number" min="1" max="30" value="7" class="tiny" /> days</label>
-				<button class="primary">Make invitation</button>
+				<label>{m.settings_for()} <input name="label" placeholder={m.settings_invite_for_example()} class="mid" /></label>
+				<label>{m.settings_invite_days()} <input name="days" type="number" min="1" max="30" value="7" class="tiny" /></label>
+				<button class="primary">{m.settings_invite_make()}</button>
 			</form>
-			{#if failed('invite')}<p class="error" role="alert">{failed('invite')}</p>{/if}
+			{#if failed('invite')}<p class="error" role="alert">{@html rich(failed('invite') ?? '')}</p>{/if}
 			{#if ok('invite')}
 				{@const inv = ok('invite') as { invitation: string; expiresAt: string | null; reach: string }}
-				{@render secret(inv.invitation, 'Whoever holds this invitation can join the installation. Send it privately, to one machine.')}
+				{@render secret(inv.invitation, m.settings_invite_warning())}
 				<p class="small">
-					On the new machine: open WyattERP and choose <em>Join an existing installation</em>, or on a server run
-					<code>wyatt init join '…' --name &lt;machine&gt;</code>. Valid until {when(inv.expiresAt)}.
-					{#if inv.reach === 'issuer-only'}<strong>Only this machine can admit it: keep it running until the new machine has joined.</strong>{/if}
+					{@html rich(m.settings_invite_next({ until: when(inv.expiresAt) }))}
+					{#if inv.reach === 'issuer-only'}<strong>{m.settings_invite_issuer_only()}</strong>{/if}
 				</p>
 			{/if}
 
 			{#if waiting.length}
-				<h3>Invitations waiting</h3>
-				{#if failed('invitations')}<p class="error" role="alert">{failed('invitations')}</p>{/if}
+				<h3>{m.settings_invitations_waiting()}</h3>
+				{#if failed('invitations')}<p class="error" role="alert">{@html rich(failed('invitations') ?? '')}</p>{/if}
 				<table>
-					<thead><tr><th>For</th><th>Expires</th><th></th></tr></thead>
+					<thead><tr><th>{m.settings_for()}</th><th>{m.settings_col_expires()}</th><th></th></tr></thead>
 					<tbody>
 						{#each waiting as i (i.key)}
 							<tr>
-								<td>{i.label ?? 'any machine'}</td>
+								<td>{i.label ?? m.settings_any_machine()}</td>
 								<td>{when(i.expiresAt)}</td>
 								<td class="row-tools">
 									<form method="POST" use:enhance class="inline">
 										<input type="hidden" name="key" value={i.key} />
-										<ConfirmButton label="Withdraw" confirm="Withdraw invitation" formaction="?/withdraw" />
+										<ConfirmButton label={m.settings_withdraw()} confirm={m.settings_withdraw_confirm()} formaction="?/withdraw" />
 									</form>
 								</td>
 							</tr>
@@ -181,29 +180,26 @@
 
 	<!-- settings-04 -->
 	<section id="owner-keys">
-		<h2>Owner keys</h2>
-		<p class="help">
-			Owner keys belong to people. An owner can add and remove machines, make other owners and found catalogs.
-			Losing every owner key locks the installation's settings for good, so keep a recovery key offline.
-		</p>
-		{#if failed('owner-keys')}<p class="error" role="alert">{failed('owner-keys')}</p>{/if}
+		<h2><Term id="owner_key">{m.settings_owner_keys()}</Term></h2>
+		<p class="help">{m.settings_owner_keys_help()}</p>
+		{#if failed('owner-keys')}<p class="error" role="alert">{@html rich(failed('owner-keys') ?? '')}</p>{/if}
 		{#if data.ownerKeys}
 			{#if data.ownerKeys.length === 1}
-				<p class="notice">There is only one owner key{data.ownerKeys[0]?.heldHere ? ', on this machine' : ''}. Make a recovery key and keep it somewhere safe.</p>
+				<p class="notice">{data.ownerKeys[0]?.heldHere ? m.settings_one_owner_key_here() : m.settings_one_owner_key()}</p>
 			{/if}
 			<table>
-				<thead><tr><th>Label</th><th>Fingerprint</th><th>On this machine</th><th></th></tr></thead>
+				<thead><tr><th>{m.settings_label()}</th><th>{m.settings_fingerprint()}</th><th>{m.settings_on_this_machine()}</th><th></th></tr></thead>
 				<tbody>
 					{#each data.ownerKeys as k (k.key)}
 						<tr>
-							<td>{k.label ?? 'unlabeled'}</td>
+							<td>{k.label ?? m.settings_unlabeled()}</td>
 							<td class="mono">{k.fingerprint}</td>
-							<td>{k.heldHere ? 'yes' : ''}</td>
+							<td>{k.heldHere ? m.yes() : ''}</td>
 							<td class="row-tools">
 								{#if owner && !k.heldHere && data.ownerKeys.length > 1}
 									<form method="POST" use:enhance class="inline">
 										<input type="hidden" name="key" value={k.key} />
-										<ConfirmButton label="Remove" confirm="Remove owner key" formaction="?/removeOwnerKey" />
+										<ConfirmButton label={m.remove()} confirm={m.settings_remove_owner_key_confirm()} formaction="?/removeOwnerKey" />
 									</form>
 								{/if}
 							</td>
@@ -214,55 +210,55 @@
 		{/if}
 
 		{#if owner}
-			<h3>Make a recovery key</h3>
-			<p class="help">A recovery key is an owner grant that never expires: redeemed on any machine, it makes that machine an owner. Nothing secret leaves this machine.</p>
+			<h3><Term id="recovery_key">{m.settings_recovery_title()}</Term></h3>
+			<p class="help">{m.settings_recovery_help()}</p>
 			<form method="POST" action="?/recoveryKey" use:enhance class="row">
-				<label>Label <input name="label" value="paper backup" class="mid" /></label>
-				<button class="primary">Make recovery key</button>
+				<label>{m.settings_label()} <input name="label" value={m.settings_recovery_default_label()} class="mid" /></label>
+				<button class="primary">{m.settings_recovery_make()}</button>
 			</form>
-			{#if ok('recovery')}{@render secret((ok('recovery') as { grant: string }).grant, 'Whoever has this text can become an owner of the installation. Print it or store it offline, and do not leave it on this machine.')}{/if}
-			{#if failed('recovery')}<p class="error" role="alert">{failed('recovery')}</p>{/if}
+			{#if ok('recovery')}{@render secret((ok('recovery') as { grant: string }).grant, m.settings_recovery_warning())}{/if}
+			{#if failed('recovery')}<p class="error" role="alert">{@html rich(failed('recovery') ?? '')}</p>{/if}
 
-			<h3>Give owner rights to another machine</h3>
+			<h3>{m.settings_grant_title()}</h3>
 			<form method="POST" action="?/ownerGrant" use:enhance class="row">
-				<label>For <input name="label" placeholder="closet server" class="mid" required /></label>
-				<button>Make owner grant (valid 1 day)</button>
+				<label>{m.settings_for()} <input name="label" placeholder={m.settings_grant_for_example()} class="mid" required /></label>
+				<button>{m.settings_grant_make()}</button>
 			</form>
 			{#if ok('grant')}
-				{@render secret((ok('grant') as { grant: string }).grant, 'Whoever redeems this becomes an owner. Use it on the other machine:')}
-				<p class="small">In its Settings, Owner keys, <em>Redeem an owner grant</em>; or on a server <code>wyatt redeem-grant '…'</code>.</p>
+				{@render secret((ok('grant') as { grant: string }).grant, m.settings_grant_warning())}
+				<p class="small">{@html rich(m.settings_grant_next())}</p>
 			{/if}
-			{#if failed('grant')}<p class="error" role="alert">{failed('grant')}</p>{/if}
+			{#if failed('grant')}<p class="error" role="alert">{@html rich(failed('grant') ?? '')}</p>{/if}
 
 			{#if data.ownerKeys?.some((k) => k.heldHere)}
-				<h3>Export this machine's owner key</h3>
-				<p class="help">Only to move this key to another device you control. The export is locked with a passphrase.</p>
+				<h3>{m.settings_export_title()}</h3>
+				<p class="help">{m.settings_export_help()}</p>
 				<form method="POST" action="?/exportKey" use:enhance class="row">
-					<label>Passphrase <input name="passphrase" type="password" minlength="8" required class="mid" autocomplete="new-password" /></label>
-					<button>Export</button>
+					<label>{m.settings_passphrase()} <input name="passphrase" type="password" minlength="8" required class="mid" autocomplete="new-password" /></label>
+					<button>{m.settings_export()}</button>
 				</form>
-				{#if ok('export-key')}{@render secret((ok('export-key') as { text: string }).text, 'This is the owner key itself, locked with your passphrase. Keep it offline.')}{/if}
-				{#if failed('export-key')}<p class="error" role="alert">{failed('export-key')}</p>{/if}
+				{#if ok('export-key')}{@render secret((ok('export-key') as { text: string }).text, m.settings_export_warning())}{/if}
+				{#if failed('export-key')}<p class="error" role="alert">{@html rich(failed('export-key') ?? '')}</p>{/if}
 			{/if}
 		{:else}
-			<h3>Redeem an owner grant</h3>
-			<p class="help">An owner can make this machine an owner too, with an owner grant or a recovery key.</p>
+			<h3>{m.settings_redeem_title()}</h3>
+			<p class="help">{m.settings_redeem_help()}</p>
 			<form method="POST" action="?/redeemGrant" use:enhance>
 				<textarea name="grant" rows="3" class="mono small wide" required placeholder="sereus-owner-grant:…"></textarea>
-				<button>Redeem</button>
+				<button>{m.settings_redeem()}</button>
 			</form>
-			{#if failed('redeem')}<p class="error" role="alert">{failed('redeem')}</p>{/if}
+			{#if failed('redeem')}<p class="error" role="alert">{@html rich(failed('redeem') ?? '')}</p>{/if}
 		{/if}
 	</section>
 
 	<!-- settings-05 -->
 	<section id="strands">
-		<h2>Catalogs</h2>
-		<p class="help">Each catalog is shared by every machine of the installation. Usually there is one; a second is a separate catalog, such as one for a separate product line.</p>
-		{#if data.choose && s.needsChoice}<p class="notice">This installation has several catalogs. Choose the one to work in on this machine.</p>{/if}
-		{#if failed('strands')}<p class="error" role="alert">{failed('strands')}</p>{/if}
+		<h2><Term id="catalog">{m.settings_catalogs()}</Term></h2>
+		<p class="help">{m.settings_catalogs_help()}</p>
+		{#if data.choose && s.needsChoice}<p class="notice">{m.settings_choose_notice()}</p>{/if}
+		{#if failed('strands')}<p class="error" role="alert">{@html rich(failed('strands') ?? '')}</p>{/if}
 		<table>
-			<thead><tr><th>Name</th><th>What it is for</th><th>Company</th><th>On this machine</th><th></th></tr></thead>
+			<thead><tr><th>{m.settings_name()}</th><th>{m.settings_what_for()}</th><th>{m.settings_company()}</th><th>{m.settings_on_this_machine()}</th><th></th></tr></thead>
 			<tbody>
 				{#each s.strands as x (x.id)}
 					<tr>
@@ -270,25 +266,25 @@
 							<td colspan="5">
 								<form method="POST" action="?/about" use:enhance={() => async ({ update }) => { await update(); editing = null; }} class="row">
 									<input type="hidden" name="id" value={x.id} />
-									<label>Name <input name="name" value={x.name ?? ''} required class="mid" /></label>
-									<label>For <input name="purpose" value={x.purpose ?? ''} class="wide" /></label>
-									<label>Company <input name="company" value={x.company ?? ''} class="mid" /></label>
-									<button class="primary">Save</button>
-									<button type="button" onclick={() => (editing = null)}>Cancel</button>
+									<label>{m.settings_name()} <input name="name" value={x.name ?? ''} required class="mid" /></label>
+									<label>{m.settings_for()} <input name="purpose" value={x.purpose ?? ''} class="wide" /></label>
+									<label>{m.settings_company()} <input name="company" value={x.company ?? ''} class="mid" /></label>
+									<button class="primary">{m.settings_save()}</button>
+									<button type="button" onclick={() => (editing = null)}>{m.cancel()}</button>
 								</form>
 							</td>
 						{:else}
-							<td>{x.name ?? 'Catalog'}{#if x.current}<span class="muted small"> (in use here)</span>{/if}</td>
+							<td>{x.name ?? m.settings_catalog()}{#if x.current}{" "}<span class="muted small">{m.settings_in_use_here()}</span>{/if}</td>
 							<td>{x.purpose || ''}</td>
 							<td>{x.company ?? ''}</td>
-							<td>{x.writable ? 'ready' : x.problem ?? waitWords(x.waiting)}</td>
+							<td>{#if x.writable}{m.settings_ready()}{:else if x.problem}{@html rich(x.problem)}{:else}{waitWords(x.waiting)}{/if}</td>
 							<td class="row-tools">
 								{#if x.writable && !x.current}
 									<form method="POST" action="?/useStrand" use:enhance class="inline">
-										<input type="hidden" name="id" value={x.id} /><button class="small">Work in this one</button>
+										<input type="hidden" name="id" value={x.id} /><button class="small">{m.settings_work_here()}</button>
 									</form>
 								{/if}
-								{#if x.writable}<button type="button" class="small" onclick={() => (editing = x.id)}>Edit</button>{/if}
+								{#if x.writable}<button type="button" class="small" onclick={() => (editing = x.id)}>{m.settings_edit()}</button>{/if}
 							</td>
 						{/if}
 					</tr>
@@ -298,50 +294,56 @@
 		{#if owner}
 			{#if s.canFound}
 				<details>
-					<summary>Found another catalog</summary>
+					<summary>{m.settings_found_summary()}</summary>
 					<form method="POST" action="?/found" use:enhance class="stack">
-						<p class="help">A new, separate catalog: nothing is copied from the existing one. Every machine of the installation picks it up.</p>
-						<label>Name <input name="name" required class="mid" placeholder="Outdoor line" /></label>
-						<label>What it is for <input name="purpose" class="wide" placeholder="Products for the outdoor line, kept apart from the main catalog" /></label>
-						<label class="check"><input type="checkbox" name="starter" checked /> Start with the common units, classes and operations</label>
-						<button class="primary">Found catalog</button>
+						<p class="help">{m.settings_found_help()}</p>
+						<label>{m.settings_name()} <input name="name" required class="mid" placeholder={m.settings_found_name_example()} /></label>
+						<label>{m.settings_what_for()} <input name="purpose" class="wide" placeholder={m.settings_found_purpose_example()} /></label>
+						<label class="check"><input type="checkbox" name="starter" checked /> {m.settings_found_starter()}</label>
+						<button class="primary">{m.settings_found_button()}</button>
 					</form>
 				</details>
-				{#if failed('found')}<p class="error" role="alert">{failed('found')}</p>{/if}
+				{#if failed('found')}<p class="error" role="alert">{@html rich(failed('found') ?? '')}</p>{/if}
 			{:else}
-				<p class="muted small">Founding a catalog is offered once this machine has finished joining: the installation's catalogs may still be arriving.</p>
+				<p class="muted small">{m.settings_found_later()}</p>
 			{/if}
 		{/if}
 	</section>
 
 	<!-- settings-07 -->
 	<section id="backup">
-		<h2>Backup</h2>
-		<p class="help">
-			The other machines' copies are the everyday protection. An export is a readable file of the whole catalog to keep off-site,
-			and the way to restore if every machine were lost.
-		</p>
-		<p><a class="button" href="/settings/export" download>Export the catalog</a></p>
-		<h3>Restore from a file</h3>
-		<p class="help">Only into a catalog with no families yet: start a new installation, then restore before entering anything.</p>
+		<h2>{m.settings_backup()}</h2>
+		<p class="help">{m.settings_backup_help()}</p>
+		<p><a class="button" href="/settings/export" download>{m.settings_export_catalog()}</a></p>
+		<h3>{m.settings_restore_title()}</h3>
+		<p class="help">{m.settings_restore_help()}</p>
 		{#if ok('restore') && (ok('restore') as { preview?: unknown }).preview}
 			{@const r = ok('restore') as { preview: { families: number; parts: number; partNumbers: number; exportedAt: string; name: string | null; company: string | null }; yaml: string }}
+			{@const name = r.preview.name ?? m.settings_catalog()}
 			<form method="POST" action="?/restoreConfirmed" use:enhance class="stack">
-				<p>The file holds {r.preview.company ?? ''} {r.preview.name ?? 'catalog'}, exported {when(r.preview.exportedAt)}:
-					{r.preview.families} families, {r.preview.parts} parts, {r.preview.partNumbers} part numbers. Restore it into “{page.data.status?.strandName}”?</p>
+				<p>{m.settings_restore_preview({
+					catalog: r.preview.company ? m.settings_restore_of_company({ company: r.preview.company, name }) : name,
+					when: when(r.preview.exportedAt),
+					counts: list([
+						counted(m.settings_restore_families, r.preview.families),
+						counted(m.settings_restore_parts, r.preview.parts),
+						counted(m.settings_restore_part_numbers, r.preview.partNumbers),
+					]),
+					into: page.data.status?.strandName ?? '',
+				})}</p>
 				<textarea name="yaml" hidden>{r.yaml}</textarea>
-				<button class="primary">Restore</button>
+				<button class="primary">{m.settings_restore()}</button>
 			</form>
 		{:else}
 			<form method="POST" action="?/restore" enctype="multipart/form-data" use:enhance class="row">
 				<input type="file" name="file" accept=".yaml,.yml,application/yaml,text/yaml" required />
-				<button>Read file</button>
+				<button>{m.settings_read_file()}</button>
 			</form>
 		{/if}
 		{#if ok('restore') && (ok('restore') as { restored?: unknown }).restored}
-			<p class="notice">Restored: {Object.entries((ok('restore') as { restored: Record<string, number> }).restored).map(([t, n]) => `${n} ${t}`).join(', ')}.</p>
+			<p class="notice">{m.settings_restored({ counts: list(Object.entries((ok('restore') as { restored: Record<string, number> }).restored).map(([table, n]) => m.settings_restored_table({ count: num(n), table }))) })}</p>
 		{/if}
-		{#if failed('restore')}<p class="error" role="alert">{failed('restore')}</p>{/if}
+		{#if failed('restore')}<p class="error" role="alert">{@html rich(failed('restore') ?? '')}</p>{/if}
 	</section>
 {/if}
 

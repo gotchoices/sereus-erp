@@ -1,11 +1,13 @@
+import { m } from '$lib/i18n';
+
 /** Words for why a catalog is not ready on this machine yet (Sereus `strand:syncing` phases). */
 export function waitWords(phase: string | null | undefined): string {
 	switch (phase) {
 		case 'awaiting-member':
-			return 'waiting for a machine that has it…';
+			return m.strand_awaiting_member();
 		case 'seat':
-			return 'recording this machine’s membership…';
+			return m.strand_seat();
 		default:
-			return 'copying…';
+			return m.strand_copying();
 	}
 }

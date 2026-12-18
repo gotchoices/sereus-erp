@@ -206,3 +206,18 @@ wrong.
 44. **What the shop makes:** which processes matter first for the hydroponics line: 3D
     printing, laser or router cutting, CNC machining, plumbing assembly, electronics? This sets
     which outputs come first (§6.5, §7). *Default: 3D printing and DXF for cutting.*
+
+## H. The web app for newcomers (December 2026)
+
+Raised while regenerating the web screens for a first-time user. Working defaults are in use;
+answer inline if one is wrong.
+
+45. **Routing times:** what unit are a step's setup, labor and machine times in? The app says
+    minutes. *Default: minutes, for every operation.*
+46. **Unknown names in expressions:** the draft warns when a BOM line uses a name that is not
+    one of the family's parameters (`D` on a family that has only `H`). Should release refuse
+    such a version until the BOM engine can check expressions properly? *Default: warn only;
+    release checks what it can today (components released, value counts).*
+47. **Starting the Guide:** should a brand-new installation open on the Guide, rather than
+    on the empty family list that links to it? *Default: the family list, with "Start your
+    first family" and "Read the guide" side by side.*

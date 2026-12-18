@@ -1,0 +1,231 @@
+{
+	"$schema": "https://inlang.com/schema/inlang-message-format",
+	"settings_title": "Settings",
+	"settings_copy": "Copy",
+	"settings_copied": "Copied",
+	"settings_copy_text": "Copy text",
+	"settings_not_yet": "not yet",
+	"settings_just_now": "just now",
+	"settings_minutes_ago": "{count} min ago",
+	"settings_hours_ago": "{count} h ago",
+	"settings_days_ago": [
+		{
+			"declarations": [
+				"input count",
+				"input n",
+				"local p = n: plural"
+			],
+			"selectors": [
+				"p"
+			],
+			"match": {
+				"p=one": "{count} day ago",
+				"p=other": "{count} days ago"
+			}
+		}
+	],
+	"settings_never": "never",
+	"settings_node_down": "This machine's node is not running: {error}",
+	"settings_memory": "This app is running on an in-memory catalog. There is no machine, strand or installation.",
+	"settings_memory_variant": "This app is running on an in-memory catalog (variant {variant}). There is no machine, strand or installation.",
+	"settings_toc_label": "On this page",
+	"settings_this_machine": "This machine",
+	"settings_machines": "Machines",
+	"settings_owner_keys": "Owner keys",
+	"settings_catalogs": "Catalogs",
+	"settings_backup": "Backup",
+	"settings_name": "Name",
+	"settings_id": "ID",
+	"settings_role": "Role",
+	"settings_role_owner": "Owner: holds an owner key of the installation",
+	"settings_role_member": "Member",
+	"settings_installation": "Installation",
+	"settings_origin_founded": "Started on this machine",
+	"settings_origin_joined": "Joined by invitation",
+	"settings_connected": "Connected",
+	"settings_connected_none": "No other machines yet.",
+	"settings_connected_count": [
+		{
+			"declarations": [
+				"input connected",
+				"input total",
+				"input n",
+				"local p = n: plural"
+			],
+			"selectors": [
+				"p"
+			],
+			"match": {
+				"p=one": "{connected} of {total} other machine",
+				"p=other": "{connected} of {total} other machines"
+			}
+		}
+	],
+	"settings_data_folder": "Data folder",
+	"settings_reachable": "Reachable at",
+	"settings_not_listening": "Not listening: other machines cannot reach this one directly.",
+	"settings_machines_help": "The installation's machines each keep a copy of its data. Add one with an invitation; remove one you no longer use. To move to a new machine, invite it, wait until its copy shows as ready here, then remove the old one (and give the new one owner rights first if the old one was an owner).",
+	"settings_machines_unreadable": "The machine list could not be read.",
+	"settings_col_last_heard": "Last heard from",
+	"settings_unnamed": "unnamed",
+	"settings_is_this_machine": "(this machine)",
+	"settings_remove_machine_ask": "Remove “{name}”? It stops syncing. An owner key it holds is removed separately, under Owner keys.",
+	"settings_accept_loss": "Remove even if it may hold the only copy",
+	"settings_remove_more": "Remove…",
+	"settings_invite_title": "Invite a machine",
+	"settings_for": "For",
+	"settings_invite_for_example": "shop laptop",
+	"settings_invite_days": "Valid for (days)",
+	"settings_invite_make": "Make invitation",
+	"settings_invite_warning": "Whoever holds this invitation can join the installation. Send it privately, to one machine.",
+	"settings_invite_next": "On the new machine: open WyattERP and choose “Join an existing installation”, or on a server run `wyatt init join '…' --name <machine>`. Valid until {until}.",
+	"settings_invite_issuer_only": "Only this machine can admit it: keep it running until the new machine has joined.",
+	"settings_invitations_waiting": "Invitations waiting",
+	"settings_col_expires": "Expires",
+	"settings_any_machine": "any machine",
+	"settings_withdraw": "Withdraw",
+	"settings_withdraw_confirm": "Withdraw invitation",
+	"settings_owner_keys_help": "Owner keys belong to people. An owner can add and remove machines, make other owners and found catalogs. Losing every owner key locks the installation's settings for good, so keep a recovery key offline.",
+	"settings_one_owner_key": "There is only one owner key. Make a recovery key and keep it somewhere safe.",
+	"settings_one_owner_key_here": "There is only one owner key, on this machine. Make a recovery key and keep it somewhere safe.",
+	"settings_label": "Label",
+	"settings_fingerprint": "Fingerprint",
+	"settings_on_this_machine": "On this machine",
+	"settings_unlabeled": "unlabeled",
+	"settings_remove_owner_key_confirm": "Remove owner key",
+	"settings_recovery_title": "Make a recovery key",
+	"settings_recovery_help": "A recovery key is an owner grant that never expires: redeemed on any machine, it makes that machine an owner. Nothing secret leaves this machine.",
+	"settings_recovery_default_label": "paper backup",
+	"settings_recovery_make": "Make recovery key",
+	"settings_recovery_warning": "Whoever has this text can become an owner of the installation. Print it or store it offline, and do not leave it on this machine.",
+	"settings_grant_title": "Give owner rights to another machine",
+	"settings_grant_for_example": "closet server",
+	"settings_grant_make": "Make owner grant (valid 1 day)",
+	"settings_grant_warning": "Whoever redeems this becomes an owner. Use it on the other machine:",
+	"settings_grant_next": "In its Settings, Owner keys, “Redeem an owner grant”; or on a server `wyatt redeem-grant '…'`.",
+	"settings_export_title": "Export this machine's owner key",
+	"settings_export_help": "Only to move this key to another device you control. The export is locked with a passphrase.",
+	"settings_passphrase": "Passphrase",
+	"settings_export": "Export",
+	"settings_export_warning": "This is the owner key itself, locked with your passphrase. Keep it offline.",
+	"settings_passphrase_short": "Choose a passphrase of at least 8 characters to lock the export.",
+	"settings_redeem_title": "Redeem an owner grant",
+	"settings_redeem_help": "An owner can make this machine an owner too, with an owner grant or a recovery key.",
+	"settings_redeem": "Redeem",
+	"settings_catalogs_help": "Each catalog is shared by every machine of the installation. Usually there is one; a second is a separate catalog, such as one for a separate product line.",
+	"settings_choose_notice": "This installation has several catalogs. Choose the one to work in on this machine.",
+	"settings_what_for": "What it is for",
+	"settings_company": "Company",
+	"settings_save": "Save",
+	"settings_catalog": "Catalog",
+	"settings_in_use_here": "(in use here)",
+	"settings_ready": "ready",
+	"settings_work_here": "Work in this one",
+	"settings_edit": "Edit",
+	"settings_found_summary": "Found another catalog",
+	"settings_found_help": "A new, separate catalog: nothing is copied from the existing one. Every machine of the installation picks it up.",
+	"settings_found_name_example": "Outdoor line",
+	"settings_found_purpose_example": "Products for the outdoor line, kept apart from the main catalog",
+	"settings_found_starter": "Start with the common units, classes and operations",
+	"settings_found_button": "Found catalog",
+	"settings_found_later": "Founding a catalog is offered once this machine has finished joining: the installation's catalogs may still be arriving.",
+	"settings_backup_help": "The other machines' copies are the everyday protection. An export is a readable file of the whole catalog to keep off-site, and the way to restore if every machine were lost.",
+	"settings_export_catalog": "Export the catalog",
+	"settings_restore_title": "Restore from a file",
+	"settings_restore_help": "Only into a catalog with no families yet: start a new installation, then restore before entering anything.",
+	"settings_restore_of_company": "{company} {name}",
+	"settings_restore_families": [
+		{
+			"declarations": [
+				"input count",
+				"input n",
+				"local p = n: plural"
+			],
+			"selectors": [
+				"p"
+			],
+			"match": {
+				"p=one": "{count} family",
+				"p=other": "{count} families"
+			}
+		}
+	],
+	"settings_restore_parts": [
+		{
+			"declarations": [
+				"input count",
+				"input n",
+				"local p = n: plural"
+			],
+			"selectors": [
+				"p"
+			],
+			"match": {
+				"p=one": "{count} part",
+				"p=other": "{count} parts"
+			}
+		}
+	],
+	"settings_restore_part_numbers": [
+		{
+			"declarations": [
+				"input count",
+				"input n",
+				"local p = n: plural"
+			],
+			"selectors": [
+				"p"
+			],
+			"match": {
+				"p=one": "{count} part number",
+				"p=other": "{count} part numbers"
+			}
+		}
+	],
+	"settings_restore_preview": "The file holds {catalog}, exported {when}: {counts}. Restore it into “{into}”?",
+	"settings_restore": "Restore",
+	"settings_read_file": "Read file",
+	"settings_restored": "Restored: {counts}.",
+	"settings_restored_table": "{count} {table}",
+	"settings_choose_file": "Choose an export file.",
+	"setup_title": "Set up",
+	"setup_stopped": "This machine has stopped",
+	"setup_joined": "Joined",
+	"setup_choose": "This installation has several catalogs. [Choose the one to work in.](/settings?choose=1#strands)",
+	"setup_not_arrived": "This machine, “{name}”, is part of the installation. Its catalog has not arrived yet; it starts copying as soon as another machine of the installation is reachable.",
+	"setup_moves_on": "This page moves on by itself when the catalog is ready.",
+	"setup_copying": "This machine, “{name}”, is copying the installation's data.",
+	"setup_strand_state": "{name}: {state}",
+	"setup_heading": "Set up WyattERP on this machine",
+	"setup_intro": "A WyattERP installation is one company's data, kept on each of its machines and shared between them. This machine is new: either it starts a new installation, or it joins the one your company already has.",
+	"setup_start_title": "Start a new installation",
+	"setup_start_hint": "For a company that has none yet. This machine becomes its first, and holds its owner key.",
+	"setup_join_title": "Join an existing installation",
+	"setup_join_hint": "Your company already uses WyattERP. You need an invitation from one of its owners.",
+	"setup_company": "Company",
+	"setup_company_example": "Acme Manufacturing",
+	"setup_machine_name": "This machine's name",
+	"setup_machine_default": "front office",
+	"setup_machine_name_hint": "How the installation's other machines will list this one.",
+	"setup_catalog_name": "Catalog name",
+	"setup_catalog_default": "Catalog",
+	"setup_purpose": "What the catalog is for",
+	"setup_optional": "(optional)",
+	"setup_purpose_example": "Everything we make and buy",
+	"setup_starter": "Start with a common set of units (each, meter, kilogram…), product classes and operations, to adjust later",
+	"setup_starting": "Starting…",
+	"setup_start": "Start",
+	"setup_start_after": "Afterwards, make a recovery key in Settings: this machine will hold the only owner key.",
+	"setup_invitation": "Invitation",
+	"setup_invitation_hint": "An owner makes one in Settings, Machines, or with `wyatt invite` on a server.",
+	"setup_have_grant": "I also have an owner grant",
+	"setup_owner_grant": "Owner grant",
+	"setup_grant_hint": "With a grant, this machine joins as an owner too: it can invite machines and make recovery keys.",
+	"setup_retry": "Nothing was set up. You can try again with the same invitation.",
+	"setup_joining": "Joining… (this can take a minute)",
+	"setup_join": "Join",
+	"strand_awaiting_member": "waiting for a machine that has it…",
+	"strand_seat": "recording this machine’s membership…",
+	"strand_copying": "copying…",
+	"strand_error_variant": "The catalog could not be reached (error variant)."
+}

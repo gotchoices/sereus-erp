@@ -88,6 +88,14 @@ the first-run page: start a new installation, or join one by invitation. Delete 
 start over. `yarn dev:mock` runs on an in-memory catalog instead, with
 `?variant=happy|empty|error` for review states.
 
+A second installation beside your real one needs its own folder and port:
+`WYATT_HOME=~/.wyatt-dev yarn app --port 5181`. Without `--port`, `yarn app` finds the first
+one already answering on 5180 and only opens the browser on it.
+
+The app's text lives in `apps/web/messages/en/*.json` (Paraglide). Term explanations come from
+[design/specs/web/global/glossary.md](design/specs/web/global/glossary.md): after changing it,
+run `yarn glossary` in `apps/web`.
+
 `yarn dev_loop [port]` (default 5174) runs the dev server and starts it again whenever it
 exits, on the same port; kill the server process to restart it, Ctrl-C to end the loop.
 

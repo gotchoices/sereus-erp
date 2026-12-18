@@ -12,10 +12,10 @@ List reusable UI components for this target.
 
 | Component Name | Spec File | Used By | Status |
 |----------------|----------|---------|--------|
-| Term | (global/ui.md, "Explaining terms") | every screen | planned |
-| Partname | (global/ui.md, "Showing partnames and values") | FamilyDetail, PartList, PartDetail, VersionView, Search | planned |
-| NextStep | (global/ui.md, "Saying what comes next") | FamilyList, FamilyDetail, DraftEditor | planned |
-| Search box | (navigation.md, Shell) | top bar | planned |
+| Term | (global/ui.md, "Explaining terms") | every screen | generated |
+| Partname | (global/ui.md, "Showing partnames and values") | FamilyDetail, PartList, PartDetail, VersionView, Search | generated |
+| NextStep | (global/ui.md, "Saying what comes next") | FamilyList, FamilyDetail, DraftEditor | generated |
+| Search box | (navigation.md, Shell) | top bar | generated |
 
 ## Notes
 

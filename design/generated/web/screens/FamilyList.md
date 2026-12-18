@@ -1,97 +1,79 @@
 ---
-provides: ["screen:FamilyList", "component:NewFamily", "component:AppShell"]
+provides: ["screen:FamilyList", "component:NewFamily", "component:AppShell", "component:Term", "component:NextStep", "component:Crumbs", "component:SearchBox"]
 mocks: []   # no JSON fixtures: variants come from the in-memory catalog (design/specs/project.md, Data Strategy)
 dependsOn:
   - design/stories/web/product-01-start-a-family.md
+  - design/stories/web/product-06-find-and-understand.md
+  - design/stories/web/product-07-learn-by-building.md
   - design/specs/project.md
   - design/specs/web/navigation.md
   - design/specs/web/screens/index.md
+  - design/specs/web/components/index.md
   - design/specs/web/global/ui.md
+  - design/specs/web/global/glossary.md
+  - design/specs/web/global/toolchain.md
   - design/specs/domain/product.md
-  - design/specs/domain/architecture.md
 depHashes: {}
 ---
 
-# FamilyList (with NewFamily and the app shell)
+# FamilyList (with NewFamily, the app shell and the shared components)
 
-Consolidation for the first web slice. Generated from story product-01 (no screen spec yet),
-the navigation and screens plan, and the domain contract. Regenerable; human specs win.
+Regenerated December 2026 from stories product-01, 06 and 07 and the UI rules for newcomers
+(global/ui.md). Regenerable; human specs win.
 
-## Route and files
+## Files
 
-| Piece | SvelteKit file |
+| Piece | File |
 |---|---|
-| App shell (top bar, sections, status) | `src/routes/+layout.svelte`, `src/routes/+layout.server.ts` |
-| `/` redirects to the first section | `src/routes/+page.server.ts` |
-| FamilyList at `/product` | `src/routes/product/+page.svelte`, `src/routes/product/+page.server.ts` |
-| NewFamily dialog | `src/lib/components/NewFamily.svelte` |
-| Data layer (the one mock switch) | `src/lib/server/data.ts` |
-| Sereus node host | `src/lib/server/node.ts` |
-| Error wording | `src/lib/errors.ts` |
+| Screen | `src/routes/product/+page.svelte` |
+| Load and create action | `src/routes/product/+page.server.ts` |
+| New family dialog | `src/lib/components/NewFamily.svelte` |
+| App shell (top bar) | `src/routes/+layout.svelte`, `+layout.server.ts` |
+| Product sub-navigation | `src/routes/product/+layout.svelte` |
+| Messages | `messages/en/*.json` (Paraglide, `src/lib/i18n.ts`) |
+| Term, NextStep, Crumbs | `src/lib/components/{Term,NextStep,Crumbs}.svelte` |
 
-Rendering is server-side: SvelteKit `load` reads through the data layer, form actions write
-through it. No catalog code runs in the browser in this slice.
+## Shared pieces (every screen)
 
-## Data layer
-
-- Screens get a `CatalogModel` (`@wyatt/core/catalog`) from `catalogFor(url)` and nothing else.
-- **Mode switch** (one setting, `WYATT_DATA`):
-  - `strand` (default): the real catalog strand on this machine's Sereus node
-    (`openStrandCatalog`).
-  - `memory`: an in-memory catalog per variant. `?variant=` selects `happy` (sample
-    hydroponics catalog, `loadSampleCatalog`), `empty` (nothing), or `error` (every call
-    returns `unavailable`). The variant is read only here; screens never see it.
-- **Node host** (strand mode): a Node `CadreNode` as taleus's `taleus-sereus/src/node/host.ts`
-  builds it: file stores under `WYATT_HOME` (default `apps/web/.wyatt/`, git-ignored),
-  transaction profile, `strandFilter` on the catalog sApp, owner enrolled on every start.
-  - Attach every catalog strand offered by `strand:discovered` (after a restart, all of them).
-  - If none appears shortly after start, found one. With `WYATT_SEED=sample`, a newly founded
-    catalog is filled with the sample.
-  - One node per process (kept on `globalThis`, so the dev server's reloads reuse it), stopped
-    on exit with its stores closed.
-- **Shell status** comes from the data layer: mode (strand or memory), this node's peer ID,
-  and whether another machine is connected (`getControlConnectionCount() > 0`).
+- **Messages.** Every visible string is `m.<key>()` from `messages/en/app.json` (screens),
+  `glossary.json` (generated from global/glossary.md by `yarn glossary`), `guide.json` and
+  `settings.json`. `rich()` renders a message's backticks as code and `[text](/path)` as a
+  link, escaping everything else. Numbers, dates and lists go through `num`, `day`, `dayTime`,
+  `list` (locale formatting). Coded values (statuses, kinds, types) have words in
+  `src/lib/words.ts`. Model refusals map to `rule_<Rule>` messages (`src/lib/errors.ts`).
+- **Term.** `<Term id="family" />`: the term with a small round "?" after it; the button opens
+  an HTML popover with the glossary entry and a "More in the guide" link to `/guide#<id>`.
+  Escape, a click elsewhere, and the keyboard work without script code (popover attribute);
+  the popover is placed under its mark when it opens. Marked once per heading or column.
+- **NextStep.** A blue-edged line, "Next:" and a sentence, with the control that does it.
+- **Crumbs.** The path back, `Families › a:chan › Draft (version 1)`.
+- **Top bar.** WyattERP, Product, the one search box (GET `/product/search?q=`), the
+  catalog's name, the connection status, Guide, Settings. The search is shown once the
+  installation is ready; the Guide always (it is reachable before setup).
 
 ## FamilyList
 
-- **Reads:** `families.list({ classPrefix, status, text })`, `classes.list()`, `units.list()`.
-- **URL state:** `?q=` (text), `?class=` (prefix), `?status=` (`active` default; `all` shows
-  every status). Filters are a GET form, so a filtered list is a link.
-- **Rows:** base (monospace), description, class name, unit, status, and the version state:
-  "v N current", "+ draft v M", or "draft v1, never released". Sorted by base.
-- **States:**
-  - loading: server-rendered, so none beyond navigation;
-  - empty catalog: "No families yet" with the NewFamily action, and a pointer to set up
-    classes and units first when either list is empty (story Q1 default);
-  - no match: "No families match" with a clear-filters link;
-  - error: the model's message (`unavailable`), the list not shown.
-- Rows are not links yet: FamilyDetail is a later slice.
+- Heading "Families" with its term mark; one muted sentence of what a family is, linking to
+  the Guide.
+- Filters: text (name or description), class, status (active by default, "any status").
+  `?unit=<code>` (from ReferenceData's counts) narrows to one unit and shows "Counted in mm.
+  Clear filters".
+- Table: family (link), description, class name, unit, versions ("v1 current", "draft v1,
+  never released" in the draft color), parts count, status. Headers carry term marks.
+- Count line: "5 families" / "3 of 5 families" (plural message).
+- **Empty catalog** (product-07 step 1): a short paragraph of what families are for, and two
+  ways in, **Start your first family** and **Read the guide** (with how long it takes). With
+  no classes or units: why they are needed and a button to set them up (product-01 Q1).
+- `?new=1` opens the dialog (the Guide links here).
 
-## NewFamily (dialog on FamilyList)
+## NewFamily dialog
 
-- Opened by "New family". Fields: name (`a:chan`), unit (select from units), description.
-- The class is shown as derived from the name's prefix, live, with the class name when it
-  exists, and "no class `x`" when it does not.
-- Submit: form action `?/create` → `families.create({ base, unitCode, description })`.
-  - On success: the dialog closes, the list shows the new family highlighted (`?created=`).
-  - On failure: the dialog stays open with the entries kept, and the error in words:
-
-| Model result | Shown |
-|---|---|
-| `invalid` (bad name) | "Names look like `a:chan`: a class letter, a colon, then letters, digits or `_`." |
-| `duplicate` | "A family named `a:chan` already exists." |
-| `refused` / `FamilyClass` | "There is no class `x`. Add it under Units, classes and operations." |
-| `refused` / `FamilyUnit` | "Choose a unit from the list." |
-| other | the model's message |
-
-## Shell
-
-- Top bar: "WyattERP", section links (Product; later sections appear as their modules exist),
-  Settings (later slice; not linked yet), and the status: "This device only" / "Connected",
-  or "In-memory catalog (variant)" in memory mode.
-- Visual: light and dark from the system, dense table layout suited to a workbench
-  (global/ui.md defaults).
-
-## Not in this slice
-
-FamilyDetail, discard and delete (product-01 step 4), copying a family (story Q2).
+- An intro sentence, then each field with its hint under it, before anything is wrong:
+  - Name (term mark): the shape `a:chan`; once a prefix is typed, "Class `a`: Assemblies
+    (part)"; an unknown prefix names the known classes and links to add one; a malformed name
+    says the rule.
+  - Unit (term mark): what it is counted in, `ea` and `m` as examples.
+  - Description: an example.
+- What happens next: "Creating it opens its draft, version 1 …".
+- Refusals (`familyCreateError`) say the rule and keep the entry. On success the new family
+  opens on its **DraftEditor** (navigation.md).

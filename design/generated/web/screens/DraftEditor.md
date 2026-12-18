@@ -1,91 +1,68 @@
 ---
-provides: ["screen:DraftEditor"]
+provides: ["screen:DraftEditor", "component:Release"]
 mocks: []
 dependsOn:
   - design/stories/web/product-02-define-the-family.md
+  - design/stories/web/product-03-release-the-first-version.md
+  - design/stories/web/product-07-learn-by-building.md
   - design/specs/project.md
   - design/specs/web/navigation.md
   - design/specs/web/screens/index.md
+  - design/specs/web/global/ui.md
   - design/specs/domain/product.md
-  - design/specs/domain/catalog.qsql
 depHashes: {}
 ---
 
-# DraftEditor
+# DraftEditor (with the Release dialog)
 
-The family's draft at `/product/families/[base]/draft`, edited in the browser and saved as a
-whole (`versions.saveDraft`). Generated from story product-02 with its question defaults: no
-expression checking (Q1), no try-a-configuration yet (Q2), documents as links (Q3),
-reordering parameters allowed (Q4). Releasing is the next slice (a dialog here).
+A family's draft at `/product/families/[base]/draft`, edited in the browser and saved as a
+whole. Regenerated December 2026 from stories product-02, 03 and 07.
 
 ## Files
 
 | Piece | File |
 |---|---|
 | Screen | `src/routes/product/families/[base]/draft/+page.svelte` |
-| Load and save | `src/routes/product/families/[base]/draft/+page.server.ts` |
-| Child parameter lookup (JSON) | `src/routes/product/api/params/+server.ts` |
-| Section editors | `src/lib/components/draft/{Parameters,Lines,Routing,Notes,Documents}.svelte` |
-| Draft helpers (empty rows, renumbering) | `src/lib/draft.ts` |
+| Load, save, release | `src/routes/product/families/[base]/draft/+page.server.ts` |
+| Sections | `src/lib/components/draft/{Parameters,Lines,Routing,Notes,Documents}.svelte` |
+| Release dialog | `src/lib/components/Release.svelte` |
+| Changes from the current version | `src/lib/diff.ts` |
+| Component lookup | `GET /product/api/params?base=` (parameters, unit, description) |
 
-## Load
+## Layout
 
-`families.get(base)` (404 if missing; if it has no draft, redirect to FamilyDetail), then
-`versions.get(id, draftVer)`, `units.list()`, `operations.list()`, and the families that can
-be components (`families.list({ status: 'active' })`, those with a current version).
+- Crumbs `Families › a:chan › Draft (version 1)`. A sticky bar: the base, a badge "Draft,
+  version 1" in the draft color with its term mark, save state ("Saved at 9:47 AM", "Unsaved
+  changes"), **Save draft**, **Release…** (disabled while unsaved, saying why).
+- The description, then one sentence on what a draft is here: first draft ("nobody else sees
+  or uses it until you release it") or a later one ("version 1 stays current until …").
+- **Next step**, from the live definition: add parameters → save → add BOM lines (or release
+  a purchased part) → release.
+- Sections, each with a heading and term mark and one explaining sentence with an example:
+  1. **Parameters**: the live partname pattern `a:rack(H)`; rows of name, type, unit (numbers
+     only), meaning, default, lowest, highest; allowed values with meanings for choices.
+     Problems show under the row as they happen (missing name or unit, duplicate, no
+     choices, range reversed). After a release, a warning that renaming or reordering
+     changes partnames (product-02 Q4).
+  2. **BOM lines**: component (datalist of released families); once known, its description
+     and partname pattern (link), one labeled input per value it takes (prefilled with its
+     own names), the quantity with "in m, per ea". A line whose expressions name something
+     that is not one of this family's parameters gets a warning (product-02 Q1: nothing is
+     evaluated yet). A removed step is flagged. "⋯" opens script and pinned version.
+  3. **Routing**: step, operation, description, then (end or another step), times; times are
+     minutes and may be expressions. Operations link to ReferenceData.
+  4. **Notes and QC checks** (only once there are steps), grouped by step.
+  5. **Specification**, **Documents** (links, no upload: product-02 Q3).
+  6. "More: explosion on orders, family script, price formula" folded away, with why.
+- Empty sections say what goes there and offer **Add the first …**.
+- Leaving with unsaved changes is held with a banner (no browser dialog), and the browser's
+  own prompt guards reload and close.
 
-## Editing model
+## Release dialog
 
-- The whole `DraftDefinition` lives in one `$state` object in the page. Section editors
-  mutate it through bindable props. Nothing is saved until "Save draft".
-- **Unsaved changes:** a "Unsaved changes" marker by the Save button, and leaving the page
-  with unsaved changes asks via the browser's beforeunload prompt (not a JS confirm).
-- **Save:** the definition is posted as JSON (`definition` field) to `?/save`;
-  the server parses it and calls `versions.saveDraft`. On success: "Saved" with the time,
-  and the state is replaced by what the server returned (canonical order, assigned IDs). On
-  refusal: the rule in words, and the page keeps every edit.
-
-## Sections (in this order, each a titled block)
-
-1. **Specification:** markdown textarea. Under "More": explode default (none, to part, one
-   level, full), family script, price formula.
-2. **Parameters:** a table, in partname order (row order sets `pos`, renumbered on save).
-   Columns: name (`var`), type (number, choice, text), unit (numbers), description, default,
-   min, max. A choice parameter expands a sub-list of allowed values (value, description).
-   Rows: add, remove, move up/down. A note shows the partname pattern being built:
-   `a:chan(L,N,D)`.
-3. **BOM lines:** rows in evaluation order (row order sets `pos`). Columns: component (a
-   searchable list of families with a current version), one input per child parameter,
-   labeled with the child's parameter names (fetched from `/product/api/params?base=`
-   when the component changes), quantity expression, condition (`when`), step (select of
-   routing steps or none), comment. "More" per row: script, pinned child version.
-4. **Routing:** steps with an explicit step number (`idx`, so lines and notes can name it):
-   operation (select), next step, setup time, labor per unit, machine per unit (each an
-   expression, minutes), description. Add, remove.
-5. **Notes and QC:** grouped by step; each note: type (step, figure, QC), text (markdown),
-   document (select of this draft's documents or none). A QC note can carry a measurement:
-   name, units, nominal, min, max, or pass/fail.
-6. **Documents:** kind, name, link (`contentRef`). Add, remove.
-
-## Errors in words (refused rules from catalog.qsql)
-
-| Rule | Shown |
-|---|---|
-| ParameterVarFormat | "Parameter names are letters, digits and _, not starting with a digit, and not a reserved word." |
-| ParameterVarUnique / duplicate | "Two parameters have the same name." |
-| ParameterNumUnit | "A number parameter needs a unit." |
-| ParameterRange | "Min and max apply to numbers, and min must not exceed max." |
-| AllowedValueOfEnum | "Allowed values apply only to choice parameters." |
-| BomLineComponent | "A line names a family that does not exist." |
-| BomLineProcess / ProcessUnused | "A line names a routing step that does not exist." |
-| ProcessNext | "A step's next step does not exist." |
-| ProcessOperation | "Choose an operation for every step." |
-| NoteProcess | "A note belongs to a step that does not exist." |
-| NoteDocument | "A note points to a document that is not in this draft." |
-| NoteMeasure | "Only QC notes carry a measurement." |
-| other | the model's message |
-
-## Not in this slice
-
-Release (next slice), comparing with the current version (product-03 Q2), trying a
-configuration (needs the BOM engine).
+Title "Release version N" with its term mark; what releasing checks and does (first version
+vs later); changes from the current version (diff.ts, from version 2 on); change summary;
+interchangeable (from version 2, with what it decides); compatibility notes; what stays
+correctable afterwards. A refusal lists the failing line in words and leaves the draft. On
+success: **FamilyDetail**, whose next step offers to approve the first configuration
+(product-07 step 5).

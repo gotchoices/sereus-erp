@@ -50,7 +50,7 @@
 		<p class="lead">{@html rich(m.families_empty_lead())}</p>
 		{#if !canStart}
 			<p>{@html rich(m.families_empty_setup())}</p>
-			<p><a class="button primary" href={referenceHref(keep)}>{m.families_empty_setup_go()}</a></p>
+			<p class="ways"><a class="button primary" href={referenceHref(keep)}>{m.families_empty_setup_go()}</a> <a class="button" href="/guide">{m.families_empty_guide()}</a></p>
 		{:else}
 			<p class="ways">
 				<button class="primary" onclick={() => (creating = true)}>{m.families_empty_start()}</button>

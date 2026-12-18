@@ -266,13 +266,30 @@ needs no cross-strand joins, postings or Bonum.
      sections stay out of the way. New story product-06 (find a family or part and
      understand it). The generated product screens are stale until a UX pass regenerates
      them from the revised stories.
-     * ⬜ Full regeneration pass (owner's request): regenerate the web target's
-       consolidations, then every product screen (FamilyList, FamilyDetail, DraftEditor,
-       VersionView, PartList, PartDetail, ReferenceData), from the revised stories product-01
-       to -06, rather than patching the existing screens. Includes what product-06 adds: one
-       search in the top bar, term explanations within reach and a short guide page, "used
-       in". `check-stale.sh --target web` lists what remains. Review in Chrome on the owner's
-       dev server with seed data, never ATI data in committed screenshots.
+     * ✅ Full regeneration pass (December 2026), so that an engineer new to the app (Riley)
+       can learn from it how to build a family. New UI rules (`design/specs/web/global/ui.md`),
+       a glossary (`global/glossary.md`) and story product-07 (learn by building), approved by
+       the owner; then every product consolidation and screen regenerated, plus Search and the
+       Guide. `check-stale.sh --target web` reports none stale. What changed:
+       * i18n: Paraglide (inlang). Every string is a message in `apps/web/messages/en/*.json`;
+         the glossary's messages are generated from glossary.md (`yarn glossary`). The
+         message-format plugin loads from node_modules, so builds need no network.
+       * Help marks on every term (glossary entry in a popover, linking to `/guide#term`), a
+         next step on every unfinished screen, partnames shown with what their values mean,
+         people by machine name, empty sections in one line, crumbs on every page.
+       * One search in the top bar (part number or partname opens the part; a valid
+         configuration that is not a part says so). The Guide: the path from nothing to a
+         part, the worked `a:chan` example drawn with the screens' own components, all terms.
+       * A new family opens on its draft; release returns to the family page, which offers to
+         approve the first configuration. The draft warns when an expression names something
+         that is not a parameter (nothing is evaluated before the BOM engine).
+       * Reviewed in chrome-ai on a scratch sample instance: the newcomer path from an empty
+         family through release to an approved part.
+       * Still English inside: the model's own sentences for invalid values ("a:rack: H has
+         no value") pass through as written. Translating them needs structured errors from
+         `@wyatt/core`.
+       * Not modelled yet: a pending part number (taken here, not yet confirmed by the other
+         machines); the part page shows the number once issued.
    * ⬜ Faster bulk writes for restore and imports: batch many writes in one transaction
      where the model allows, measure on a strand, and take what we find to Sereus as
      issues or PRs (the ATI import: 1–4 s per write, growing with table size).
@@ -351,6 +368,7 @@ The reasoning is in [Design.md](Design.md).
 | Router forwarding (UPnP) runs inside `wyatt serve`, opt-in, as a separate package (`packages/cadre-nat`) that can move into Sereus. Inside the server rather than a separate command, because only the running node can be told the public address and outside ports it got | owner and agent, December 2026 |
 | A strand's name, purpose and company, and the machines' names, are kept in the catalog strand (`About`, `Machine`) until a party-wide strand exists | agent, November 2026 (deployment.md §4, §7) |
 | A new installation or catalog is offered a starting set of units, classes and operations, on by default | owner, November 2026 (product-05 Q4) |
+| The web app's text is all messages (Paraglide), English only for now; term explanations come from one glossary spec, shown beside terms and gathered in an in-app Guide whose worked example is drawn with the screens' own components | owner, December 2026 (global/ui.md, product-07) |
 
 ## Open items
 
