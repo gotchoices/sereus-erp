@@ -1,6 +1,6 @@
 {
 	"$schema": "https://inlang.com/schema/inlang-message-format",
-	"mcp_instructions": "WyattERP is a parametric manufacturing catalog. A family (`a:chan`) describes one product line once, with parameters for what varies (`L`, `N`, `D`); each set of values is a configuration, named by its partname (`a:chan(1200,6,75)`), and the configurations a business uses are approved as parts, which get part numbers only when an order or label needs one. The path: units, classes and operations exist → family_create → draft_save (parameters, then BOM lines naming released component families, then routing) → version_release → part_approve. Read the resource wyatt://guide first (the same guide people read, with a worked example), then wyatt://catalog/summary for this catalog. Every action in the app is a tool here, with the same rules; a refusal explains itself in words. Tools marked destructive cannot be undone: ask the user before using them.",
+	"mcp_instructions": "WyattERP is a parametric manufacturing catalog. A family (`a:chan`) describes one product line once, with parameters for what varies (`L`, `N`, `D`); each set of values is a configuration, named by its partname (`a:chan(1200,6,75)`), and the configurations a business uses are approved as parts, which get part numbers only when an order or label needs one. The path: units, classes and operations exist → family_create → draft_save (parameters, then BOM lines naming released component families, then routing) → version_release → part_approve. Before anything else, call guide_read (the same guide people read, with a worked example), then guide_read with topic \"summary\" for this catalog. Every action in the app is a tool here, with the same rules; a refusal explains itself in words. Tools marked destructive cannot be undone: ask the user before using them.",
 	"mcp_instructions_excluded": "Not available to agents; ask the user to do these in the app:",
 	"mcp_excluded_settings": "Settings: inviting or removing machines, owner keys and grants, recovery keys, exporting an owner key, founding or choosing catalogs, export and restore. These grant or remove access to the company's data.",
 	"mcp_excluded_setup": "Setup: starting or joining an installation.",
@@ -29,7 +29,7 @@
 	"mcp_summary_drafts": "Drafts in progress",
 	"mcp_prompt_orient_title": "Get oriented",
 	"mcp_prompt_orient_description": "Read the guide and this catalog's summary, then say what you understood.",
-	"mcp_prompt_orient": "You are connected to WyattERP. Read the resources wyatt://guide and wyatt://catalog/summary. Then tell me in a few sentences what a family, a partname and a part are here, what this catalog holds, and what you would do first for the task I give you. Ask before using any tool marked destructive.",
+	"mcp_prompt_orient": "You are connected to WyattERP. Call guide_read, then guide_read with topic \"summary\". Then tell me in a few sentences what a family, a partname and a part are here, what this catalog holds, and what you would do first for the task I give you. Ask before using any tool marked destructive.",
 	"mcp_tool_catalog_search": "Find anything by a family name, a word from a description, a partname or a part number, as the app's top-bar search does. A part number or partname returns that part; an exact family name, the family; otherwise matching families and parts. A valid configuration that is not a part yet is reported as such.",
 	"mcp_tool_family_list": "List families, filtered by text (name or description), class prefix, status (default active) or unit.",
 	"mcp_tool_family_get": "One family as its page shows it: the family, its current definition (or its draft's, if never released) with parameters, BOM lines and routing, its parts with what their values mean, where it is used, and its versions.",
@@ -104,5 +104,8 @@
 	"mcp_f_class_prefix": "One letter, digit or `@`. Family names begin with it. Permanent.",
 	"mcp_f_class_kind": "part (configurations are stocked), package (sold, then exploded into parts), custom (made to order).",
 	"mcp_f_op_code": "Letters, digits and `_`, up to 16: `weld`. Permanent.",
-	"mcp_not_local": "Agents may connect only from this computer, at localhost, and not from a web page."
+	"mcp_not_local": "Agents may connect only from this computer, at localhost, and not from a web page.",
+	"mcp_tool_guide_read": "Read how WyattERP works: topic \"guide\" (default: the Guide, with the path from nothing to a part, a worked example and all terms; read it first), \"summary\" (this catalog: its units, classes, operations, size and drafts in progress), \"glossary\" (all terms), or a term id (\"partname\", \"bom_line\"…). The same text is available as resources wyatt://guide, wyatt://catalog/summary and wyatt://glossary.",
+	"mcp_f_topic": "guide (default), summary, glossary, or a term id such as partname.",
+	"mcp_no_topic": "There is no topic {topic}. Use guide, summary, glossary, or a term id from the glossary."
 }

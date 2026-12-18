@@ -81,10 +81,10 @@
 		{#if made}<p class="warn">{m.agents_key_once({ label: made.label })}<Hint text={m.agents_key_help()} /></p>{/if}
 		{@render block(m.agents_step_add(), setupToken ? m.agents_step_add_help() : m.agents_step_add_help_open(), command(setupToken), 2)}
 		{@render block(m.agents_step_json(), m.agents_step_json_help(), json(setupToken), setupToken ? 8 : 6)}
-		{@render block(m.agents_step_prompt(), m.agents_step_prompt_help(), m.agents_prompt(), 4)}
+		{@render block(m.agents_step_prompt(), m.agents_step_prompt_help(), m.agents_prompt({ address }), 4)}
 	</div>
 {:else if enabled && keys.length}
-	{@render block(m.agents_step_prompt_again(), m.agents_prompt_only(), m.agents_prompt(), 4)}
+	{@render block(m.agents_step_prompt_again(), m.agents_prompt_only(), m.agents_prompt({ address }), 4)}
 {/if}
 
 {#if keys.length && !open}

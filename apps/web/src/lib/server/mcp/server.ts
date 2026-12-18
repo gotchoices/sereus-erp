@@ -27,7 +27,7 @@ export function agentServer(url: URL): McpServer {
 				try {
 					const { catalog } = await backendFor(url);
 					const result = await t.run({ catalog }, args ?? {});
-					return { content: [{ type: 'text' as const, text: JSON.stringify(result, null, 2) }] };
+					return { content: [{ type: 'text' as const, text: typeof result === 'string' ? result : JSON.stringify(result, null, 2) }] };
 				} catch (e) {
 					if (e instanceof Refusal) return { isError: true, content: [{ type: 'text' as const, text: e.message }] };
 					console.error(`wyatt-web: agent tool ${t.name} failed:`, e);

@@ -241,7 +241,7 @@
 	"agents_step_add": "1. Add the server (Claude Code, once)",
 	"agents_step_json": "Or, for other clients",
 	"agents_step_prompt": "2. Prompt for a fresh agent",
-	"agents_prompt": "You can use WyattERP, a parametric manufacturing catalog, through the MCP server \"wyatt\". Start by reading the resource wyatt://guide, then wyatt://catalog/summary. Every action in the app is a tool; tools that change data say so. Ask me before you release a version, delete anything or issue part numbers.",
+	"agents_prompt": "You can work with WyattERP, a parametric manufacturing catalog, through its MCP server named \"wyatt\" at {address}. Its tools appear to you as wyatt tools (in Claude Code: mcp__wyatt__guide_read, mcp__wyatt__family_get, …). First check that you have them. If you do not, the server is not added to your MCP client: stop and tell me, and I will add it from WyattERP's Settings › Connect an AI agent (Claude Code must be restarted after adding a server). If you do, call guide_read to learn how the catalog works, then guide_read with topic \"summary\" to see this catalog. Every action in the app is a tool; ask me before you release a version, delete anything or issue part numbers.",
 	"agents_after": "Remove a key to shut that agent out; turning the server off shuts every agent out.",
 	"agents_keys": "Access keys",
 	"agents_made": "Made",

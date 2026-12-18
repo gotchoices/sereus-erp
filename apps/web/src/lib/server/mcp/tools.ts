@@ -20,6 +20,8 @@ import { msg } from '$lib/i18n';
 import { pattern, valueMeanings, type ParamInfo } from '$lib/partname';
 import { componentsOf } from '../params';
 import { searchCatalog } from '../search';
+import { glossarySections } from '$lib/glossary-index';
+import { glossaryText, guideText, summaryText, termText } from './texts';
 
 export interface ToolContext {
 	catalog: CatalogModel;
@@ -176,6 +178,19 @@ const toNote = (n: z.infer<typeof noteIn>): NoteDef => ({
 const FAMILY = '/product/families/[base]';
 
 export const TOOLS: ToolDef[] = [
+	{
+		// The Guide as a tool too: not every client can read MCP resources (domain/mcp.md §2).
+		name: 'guide_read', actions: [], screen: '/guide', readOnly: true,
+		input: { topic: z.string().optional().describe(f('topic')) },
+		async run({ catalog }, a) {
+			const topic = String(a.topic ?? 'guide');
+			if (topic === 'guide') return guideText();
+			if (topic === 'glossary') return glossaryText();
+			if (topic === 'summary') return summaryText(catalog);
+			if (glossarySections.some((s) => (s.terms as readonly string[]).includes(topic))) return termText(topic);
+			return refuse(msg('mcp_no_topic', { topic }));
+		},
+	},
 	{
 		name: 'catalog_search', actions: [], screen: '/product/search', readOnly: true,
 		input: { query: z.string().describe(f('query')) },

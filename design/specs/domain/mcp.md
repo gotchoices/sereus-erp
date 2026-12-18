@@ -54,6 +54,9 @@ Results carry what values mean (parameter names, units), as the screens show the
   * `wyatt://catalog/summary`: this catalog's name and purpose, its units, classes and
     operations, how many families and parts it holds, and what is in progress (drafts);
   * `wyatt://family/<base>`: a family as its page shows it, for reference by URI.
+* **A tool, `guide_read`**, gives the same texts (topic `guide`, `summary`, `glossary` or a term
+  id), because not every client lets an agent read resources. Instructions and the prompt
+  point to it first.
 * **A prompt**, `orient`: asks the agent to read the guide and the summary, then say what it
   understood and what it would do first.
 
@@ -100,10 +103,15 @@ When the user turns it on, the app shows:
    and the equivalent JSON for clients configured by file;
 3. **a short prompt to paste into a fresh agent**, for example:
 
-   > You can use WyattERP, a parametric manufacturing catalog, through the MCP server
-   > "wyatt". Start by reading the resource `wyatt://guide`, then `wyatt://catalog/summary`.
-   > Every action in the app is a tool; tools that change data say so. Ask me before you
-   > release a version, delete anything or issue part numbers.
+   > You can work with WyattERP … through its MCP server named "wyatt" at
+   > http://localhost:5180/mcp. Its tools appear to you as wyatt tools (in Claude Code:
+   > mcp__wyatt__guide_read …). First check that you have them. If you do not, the server is
+   > not added to your MCP client: stop and tell me … If you do, call guide_read, then
+   > guide_read with topic "summary" … Ask me before you release a version, delete anything
+   > or issue part numbers.
+
+   The prompt names the address and says what to do when the tools are missing, because an
+   agent cannot add a server to its own client.
 
 ## 6. Other clients
 
