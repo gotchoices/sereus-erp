@@ -18,10 +18,12 @@ Context: Most visits to the catalog are to look something up, not to change it. 
 4. On a part, the user sees its family, what each of its values means, its part number and status, and its stock policy.
 5. Sections with nothing in them stay out of the way: the page says briefly that there are none and how to add one, without a stack of empty headings.
 6. Wherever the user is, they can get back to where they came from, and can tell which section of the app they are in.
+7. What the user sees stays current: a change made elsewhere (by an agent, or on another machine of the installation) appears on the open page without a reload. A draft being edited is never overwritten: if it changed elsewhere while there are unsaved changes here, the user chooses which to keep.
 
 ## Acceptance Criteria
 - [ ] A part number typed in the search opens that part.
 - [ ] Reading a family's current definition never requires opening a version first.
+- [ ] A family created or changed by an agent or another machine appears on an open page within seconds, without a reload.
 - [ ] Every component on a BOM line, and every family in "used in", is one step away.
 - [ ] Pages stay readable with real data: long specs, families with hundreds of parts, BOMs with many lines.
 - [ ] Every term the catalog uses (family, part, partname, part number, version, draft, minor revision, package) has a short explanation within reach on the pages that use it.

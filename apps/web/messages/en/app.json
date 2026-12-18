@@ -568,5 +568,8 @@
 	"edit_family_strict_hint": "For serialized or safety-relevant families: stock whose version is unknown may not fill demand for a particular version.",
 	"edit_family_save": "Save",
 	"edit_family_saved": "Saved.",
-	"hint_label": "More about this"
+	"hint_label": "More about this",
+	"draft_newer": "This draft was just changed elsewhere (by an agent or another machine), while you have unsaved changes here.",
+	"draft_newer_take": "Load theirs (lose mine)",
+	"draft_newer_keep": "Keep mine (saving replaces theirs)"
 }

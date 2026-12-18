@@ -6,6 +6,8 @@
 	import type { Snippet } from 'svelte';
 	import type { LayoutData } from './$types';
 	import { page } from '$app/state';
+	import { invalidateAll } from '$app/navigation';
+	import { onMount } from 'svelte';
 	import { m } from '$lib/i18n';
 	import '../app.css';
 
@@ -14,6 +16,23 @@
 	const ready = $derived(!data.setup || data.setup.ready);
 	const on = (prefix: string) => (page.url.pathname.startsWith(prefix) ? 'page' : undefined);
 	const searched = $derived(page.url.pathname === '/product/search' ? (page.url.searchParams.get('q') ?? '') : '');
+
+	// Live pages (product-06 step 7): when the catalog changes, here or on another machine, the
+	// page loads its data again. Pages keep their own state (open dialogs, unsaved drafts: the
+	// draft editor decides for itself what to do with a newer draft).
+	onMount(() => {
+		if (!('EventSource' in window)) return;
+		let timer: ReturnType<typeof setTimeout> | undefined;
+		const source = new EventSource('/events');
+		source.addEventListener('catalog', () => {
+			clearTimeout(timer);
+			timer = setTimeout(() => void invalidateAll(), 250);
+		});
+		return () => {
+			clearTimeout(timer);
+			source.close();
+		};
+	});
 </script>
 
 <header class="topbar">

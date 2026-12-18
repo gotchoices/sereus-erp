@@ -164,6 +164,9 @@ export interface JoinInput {
   patienceMs?: number;
 }
 
+/** The catalog's tables, as Sereus names them for a watch. */
+const CATALOG_TABLES = ['Unit', 'Class', 'Operation', 'Family', 'Version', 'MinorRevision', 'Parameter', 'AllowedValue', 'BomLine', 'Process', 'Document', 'Note', 'Part', 'PartNumber', 'StandardPackage', 'About', 'Machine'].map((t) => `App.${t}`);
+
 export class InstallationError extends Error {
   constructor(readonly code: string, message: string, readonly retryable = false) {
     super(message);
@@ -592,7 +595,7 @@ export class Installation {
     return out;
   }
 
-  // ── The catalog ────────────────────────────────────────────────────────────
+    // ── The catalog ────────────────────────────────────────────────────────────
 
   /** The catalog this machine works in. */
   async catalogStrandId(): Promise<string> {
@@ -631,6 +634,19 @@ export class Installation {
   async catalog(strandId?: string): Promise<CatalogModel> {
     const node = this.#requireNode();
     return openStrandCatalog(node, strandId ?? (await this.catalogStrandId()));
+  }
+
+  /**
+   * Call `onChange` whenever the catalog's tables change, by a commit on this machine or one
+   * copied in from another (Sereus `watchTables`). For pages that show live data. Returns a
+   * stop function. Follows the strand's database at the time of the call: a caller that sees
+   * the catalog switch or the strand wake from hibernation watches again.
+   */
+  watchCatalog(strandId: string, onChange: () => void): () => void {
+    const db = this.#requireNode().getStrands().get(strandId)?.database;
+    if (!db) throw new InstallationError('syncing', `Strand ${strandId} is not ready on this machine.`, true);
+    const watch = db.watchTables(CATALOG_TABLES, async () => onChange(), { label: 'wyatt-catalog' });
+    return () => watch.dispose();
   }
 
   database(strandId: string): Database {

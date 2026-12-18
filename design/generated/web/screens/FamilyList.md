@@ -47,6 +47,12 @@ Regenerated December 2026 from stories product-01, 06 and 07 and the UI rules fo
   the popover is placed under its mark when it opens. Marked once per heading or column.
 - **NextStep.** A blue-edged line, "Next:" and a sentence, with the control that does it.
 - **Crumbs.** The path back, `Families › a:chan › Draft (version 1)`.
+- **Live pages** (product-06 step 7). The root layout listens to `/events` (server-sent
+  events, `src/routes/events/+server.ts`) and reloads the page's data (`invalidateAll`) a
+  quarter second after a `catalog` event. Events come from `src/lib/server/live.ts`: every
+  successful model write made in this process (the model is wrapped by `announcing` in
+  `backendFor`), and Sereus's table watch on the catalog strand (`Installation.watchCatalog`)
+  for commits copied in from other machines. The draft editor keeps unsaved edits (below).
 - **Top bar.** WyattERP, Product, the one search box (GET `/product/search?q=`), the
   catalog's name, the connection status, Guide, Settings. The search is shown once the
   installation is ready; the Guide always (it is reachable before setup).

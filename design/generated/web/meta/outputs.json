@@ -17,9 +17,9 @@
         "design/specs/domain/product.md"
       ],
       "depHashes": {
-        "design/generated/web/screens/FamilyList.md": "8d998de58eef71241046b361f756bf25162a723e63dffbf3aa5557f1c3ddca6d",
+        "design/generated/web/screens/FamilyList.md": "800e8fa3b50d1c046303907472af6e8e95876e63927ba34b476f1362370e1f96",
         "design/stories/web/product-01-start-a-family.md": "3292892c02b339acd39eb4f1598f011c849ddc321bebc82fb62ea3481900b803",
-        "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
+        "design/stories/web/product-06-find-and-understand.md": "aa3fb788f6a240056ccd3c143df309ab9b257f3a781b04826d01f4b9bea96f10",
         "design/stories/web/product-07-learn-by-building.md": "53d70ddae160ecded671acd794055880616ca7af1044150b6219b324e87804a5",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
@@ -52,7 +52,7 @@
         "design/stories/web/product-01-start-a-family.md": "3292892c02b339acd39eb4f1598f011c849ddc321bebc82fb62ea3481900b803",
         "design/stories/web/product-03-release-the-first-version.md": "0899e4fac7aca2bb7fcc77b4bc13a2ee04d71c5a8777f87428dffc6c23e5029f",
         "design/stories/web/product-04-approve-configurations.md": "d0697e69175b77a62e8390f36fc0aa8e22fb44d830f393e3a08da03380fd4912",
-        "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
+        "design/stories/web/product-06-find-and-understand.md": "aa3fb788f6a240056ccd3c143df309ab9b257f3a781b04826d01f4b9bea96f10",
         "design/stories/web/product-07-learn-by-building.md": "53d70ddae160ecded671acd794055880616ca7af1044150b6219b324e87804a5",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
@@ -76,7 +76,7 @@
         "design/specs/domain/product.md"
       ],
       "depHashes": {
-        "design/generated/web/screens/DraftEditor.md": "0e9fe8759c9df8f4978d9e5f412333c42b037fbaba5b5065a5557c3cfb82b5b5",
+        "design/generated/web/screens/DraftEditor.md": "5b471dc17028e4d260752f9372e4fd9dbb3e2bb4e8c7ca5cf66716880176497c",
         "design/stories/web/product-02-define-the-family.md": "f6cf4606634f911f30bad653763a6cc5e2fea72b7c5150bc02b4c1879f1126e0",
         "design/stories/web/product-03-release-the-first-version.md": "0899e4fac7aca2bb7fcc77b4bc13a2ee04d71c5a8777f87428dffc6c23e5029f",
         "design/stories/web/product-07-learn-by-building.md": "53d70ddae160ecded671acd794055880616ca7af1044150b6219b324e87804a5",
@@ -102,7 +102,7 @@
       "depHashes": {
         "design/generated/web/screens/VersionView.md": "9c7a61f3df516ff56a0844ebfb988d1171113e3c4248e248768450c087a34e6a",
         "design/stories/web/product-03-release-the-first-version.md": "0899e4fac7aca2bb7fcc77b4bc13a2ee04d71c5a8777f87428dffc6c23e5029f",
-        "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
+        "design/stories/web/product-06-find-and-understand.md": "aa3fb788f6a240056ccd3c143df309ab9b257f3a781b04826d01f4b9bea96f10",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
@@ -124,7 +124,7 @@
       "depHashes": {
         "design/generated/web/screens/PartList.md": "9f4151d31150f362a7b6b5da6c1d43e6c418535590cb8a51571b4e4ede7e5d59",
         "design/stories/web/product-04-approve-configurations.md": "d0697e69175b77a62e8390f36fc0aa8e22fb44d830f393e3a08da03380fd4912",
-        "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
+        "design/stories/web/product-06-find-and-understand.md": "aa3fb788f6a240056ccd3c143df309ab9b257f3a781b04826d01f4b9bea96f10",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
@@ -146,7 +146,7 @@
       "depHashes": {
         "design/generated/web/screens/PartDetail.md": "e6e198dca6442e9eb14c1a0a68943de1cfb9f19db4fa0b21aed0addf46381173",
         "design/stories/web/product-04-approve-configurations.md": "d0697e69175b77a62e8390f36fc0aa8e22fb44d830f393e3a08da03380fd4912",
-        "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
+        "design/stories/web/product-06-find-and-understand.md": "aa3fb788f6a240056ccd3c143df309ab9b257f3a781b04826d01f4b9bea96f10",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
@@ -243,7 +243,7 @@
         "design/stories/web/settings-04-owner-keys.md": "c6355669d409fb0946ea3d2c3ba417940fa53a19c2019a02cf5cb5d8c5cf8ccc",
         "design/stories/web/product-02-define-the-family.md": "f6cf4606634f911f30bad653763a6cc5e2fea72b7c5150bc02b4c1879f1126e0",
         "design/stories/web/product-04-approve-configurations.md": "d0697e69175b77a62e8390f36fc0aa8e22fb44d830f393e3a08da03380fd4912",
-        "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
+        "design/stories/web/product-06-find-and-understand.md": "aa3fb788f6a240056ccd3c143df309ab9b257f3a781b04826d01f4b9bea96f10",
         "design/stories/web/settings-02-start-or-join.md": "36dc12e35ef29d2c2aab7110be652ea9478d69d9f02fadc5c93caab403614ade",
         "design/stories/web/product-01-start-a-family.md": "3292892c02b339acd39eb4f1598f011c849ddc321bebc82fb62ea3481900b803",
         "design/stories/web/settings-01-this-device.md": "ecea9eca985edb610447153a7ef111f77116fb36b6069e46f7137227c318fc60",
@@ -264,7 +264,7 @@
       ],
       "depHashes": {
         "design/generated/web/screens/Search.md": "d66e6484da6a71bd5348b99382eb274e018be65555dea751db058d2577724210",
-        "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
+        "design/stories/web/product-06-find-and-understand.md": "aa3fb788f6a240056ccd3c143df309ab9b257f3a781b04826d01f4b9bea96f10",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/domain/product.md": "56c414669209791549a7f4fb6c6c196345c0212ac22df2fb0dd7d18511ed6377"
@@ -284,7 +284,7 @@
       "depHashes": {
         "design/generated/web/screens/Guide.md": "34a747a53b2b97eee85af2dcc3e9364dc6228090469d3786bc1b6f6a870c6d2f",
         "design/stories/web/product-07-learn-by-building.md": "53d70ddae160ecded671acd794055880616ca7af1044150b6219b324e87804a5",
-        "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
+        "design/stories/web/product-06-find-and-understand.md": "aa3fb788f6a240056ccd3c143df309ab9b257f3a781b04826d01f4b9bea96f10",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/web/global/glossary.md": "20541d609f97fa7f23dc1324974f5924f897e014da79d0519b98fa5da573c69b"

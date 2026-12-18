@@ -13,6 +13,7 @@ import { fail, type Result } from '@wyatt/core';
 import { loadSampleCatalog, openMemoryCatalog, openStrandCatalog, type CatalogModel } from '@wyatt/core/catalog';
 import type { StatusReport } from '@wyatt/node';
 import { installation } from './node';
+import { announcing } from './live';
 import { m } from '$lib/i18n';
 
 export type DataMode = 'strand' | 'memory';
@@ -47,10 +48,10 @@ const label = process.env.WYATT_LABEL?.trim() || null;
 export async function backendFor(url: URL): Promise<Backend> {
 	if (dataMode === 'memory') {
 		const variant = variantOf(url);
-		return { catalog: await memoryCatalog(variant), status: memoryStatus(variant) };
+		return { catalog: announcing(await memoryCatalog(variant)), status: memoryStatus(variant) };
 	}
 	const inst = await installation();
-	return { catalog: await inst.catalog(), status: statusFrom(await installationStatus()) };
+	return { catalog: announcing(await inst.catalog()), status: statusFrom(await installationStatus()) };
 }
 
 /** The top bar's view of the installation. */

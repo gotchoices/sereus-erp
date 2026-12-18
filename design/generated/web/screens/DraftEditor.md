@@ -55,6 +55,9 @@ whole. Regenerated December 2026 from stories product-02, 03 and 07.
   5. **Specification**, **Documents** (links, no upload: product-02 Q3).
   6. "More: explosion on orders, family script, price formula" folded away, with why.
 - Empty sections say what goes there and offer **Add the first …**.
+- A newer draft saved elsewhere (an agent, another machine) replaces the shown one when
+  nothing here is unsaved; otherwise a banner offers "Load theirs (lose mine)" or "Keep mine
+  (saving replaces theirs)".
 - Leaving with unsaved changes is held with a banner (no browser dialog), and the browser's
   own prompt guards reload and close.
 

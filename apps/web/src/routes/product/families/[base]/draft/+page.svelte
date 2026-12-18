@@ -34,9 +34,32 @@
 		shown = key;
 		def = definitionOf(data.draft);
 		saved = JSON.stringify(normalized(def));
+		loaded = saved;
+		newer = false;
 		message = null;
 	});
 	const dirty = $derived(JSON.stringify(normalized(def)) !== saved);
+	// The draft as last loaded from the server. When a newer one arrives (an agent or another
+	// machine saved it; live pages, product-06 step 7), take it if nothing here is unsaved, and
+	// otherwise say so and let the user choose.
+	let loaded = untrack(() => saved);
+	let newer = $state(false);
+	$effect(() => {
+		const incoming = JSON.stringify(normalized(definitionOf(data.draft)));
+		if (incoming === untrack(() => loaded)) return;
+		loaded = incoming;
+		if (incoming === untrack(() => saved)) return;
+		if (untrack(() => dirty)) newer = true;
+		else {
+			def = definitionOf(data.draft);
+			saved = incoming;
+		}
+	});
+	function takeNewer(): void {
+		def = definitionOf(data.draft);
+		saved = loaded;
+		newer = false;
+	}
 	let message: { kind: 'ok' | 'error'; text: string } | null = $state(null);
 	let busy = $state(false);
 	let more = $state(false);
@@ -92,6 +115,8 @@
 			if (result.type === 'success' && result.data?.version) {
 				def = definitionOf(result.data.version as Version);
 				saved = JSON.stringify(normalized(def));
+				loaded = saved;
+				newer = false;
 				message = { kind: 'ok', text: m.draft_saved({ time: time(String(result.data.saved)) }) };
 			} else if (result.type === 'failure') {
 				message = { kind: 'error', text: String(result.data?.error ?? m.draft_not_saved()) };
@@ -110,6 +135,13 @@
 	<button type="button" onclick={() => (releasing = true)} disabled={dirty || busy} title={dirty ? m.draft_save_first() : m.draft_release_title()}>{m.draft_release()}</button>
 </form>
 <Release ver={data.draft.ver} action={`?/release${keep ? `&${keep}` : ''}`} compatNotes={def.compatNotes} {changeList} bind:open={releasing} />
+{#if newer}
+	<p class="held" role="alert">
+		{m.draft_newer()}
+		<button type="button" onclick={takeNewer}>{m.draft_newer_take()}</button>
+		<button type="button" onclick={() => (newer = false)}>{m.draft_newer_keep()}</button>
+	</p>
+{/if}
 {#if held && dirty}
 	<p class="held" role="alert">
 		{m.draft_held()}
