@@ -17,14 +17,13 @@
 
 	const address = $derived(`${page.url.origin}/mcp`);
 	const command = (token: string | null) =>
-		`claude mcp add --scope user --transport http wyatt ${address}${token ? ` --header "Authorization: Bearer ${token}"` : ''}`;
+		`claude mcp remove --scope user wyatt; claude mcp add --scope user --transport http wyatt ${address}${token ? ` --header "Authorization: Bearer ${token}"` : ''}`;
 	const json = (token: string | null) =>
 		JSON.stringify({ mcpServers: { wyatt: { type: 'http', url: address, ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}) } } }, null, 2);
 	const nonce = $derived(`${keys.length}.${made?.token.slice(-6) ?? ''}.${Math.random().toString(36).slice(2)}`);
-	// The key in the setup to copy: a new key's, none when keyless, or a placeholder for a key
-	// made earlier (shown only once, so the user fills in the one they kept).
+	// The key in the setup to copy: a new key's, or none when keyless. With keys required and no
+	// new key, there is no command to show: a key is shown only once, so the user makes one.
 	const setupToken = $derived(made ? made.token : open ? null : undefined);
-	const KEY_PLACEHOLDER = '<your key>';
 
 	let copied: string | null = $state(null);
 	async function copy(value: string) {
@@ -81,12 +80,18 @@
 {#if enabled}
 	<div class:made={!!made} class="setup" role={made ? 'status' : undefined}>
 		{#if made}<p class="warn">{m.agents_key_once({ label: made.label })}<Hint text={m.agents_key_help()} /></p>{/if}
-		{@render block(m.agents_step_add(), setupToken === undefined ? m.agents_step_add_help_saved() : setupToken ? m.agents_step_add_help() : m.agents_step_add_help_open(), command(setupToken === undefined ? KEY_PLACEHOLDER : setupToken), 2)}
+		{#if setupToken === undefined}
+			<p class="need-key"><strong>{m.agents_step_add()}</strong>: {m.agents_need_key()}</p>
+		{:else}
+			{@render block(m.agents_step_add(), setupToken ? m.agents_step_add_help() : m.agents_step_add_help_open(), command(setupToken), 2)}
+		{/if}
 		{@render block(m.agents_step_prompt(), m.agents_step_prompt_help(), m.agents_prompt({ address }), 3)}
-		<details>
-			<summary>{m.agents_step_json()}</summary>
-			{@render block(m.agents_step_json(), m.agents_step_json_help(), json(setupToken === undefined ? KEY_PLACEHOLDER : setupToken), 8)}
-		</details>
+		{#if setupToken !== undefined}
+			<details>
+				<summary>{m.agents_step_json()}</summary>
+				{@render block(m.agents_step_json(), m.agents_step_json_help(), json(setupToken), 8)}
+			</details>
+		{/if}
 	</div>
 {/if}
 
@@ -119,6 +124,7 @@
 	.on { color: var(--accent); font-weight: 600; }
 	.setup { margin: 0.75rem 0; max-width: 56rem; }
 	.made { padding: 0.5rem 0.75rem; border-left: 3px solid var(--accent); background: var(--note-bg); }
+	.need-key { margin: 0.5rem 0; }
 	details summary { cursor: pointer; font-size: 0.9rem; color: var(--text-2); }
 	.warn { margin: 0 0 0.4rem; font-weight: 600; }
 	.block { margin: 0.5rem 0; max-width: 56rem; }

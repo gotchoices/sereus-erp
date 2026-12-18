@@ -7,7 +7,7 @@
 	"mcp_guide_tools_heading": "Doing this with tools",
 	"mcp_guide_tools": "family_create, then draft_save with the parameters, lines and processes (send a whole section to replace it; sections you leave out are kept), then version_release, then part_approve. family_get shows a family as its page does; catalog_search finds a family, part number or partname; part_check tries a configuration without approving it. Components must be released before a family that uses them can be released.",
 	"mcp_off": "The agent server is off. Turn it on in WyattERP under Settings › Connect an AI agent.",
-	"mcp_no_key": "This needs an access key from WyattERP (Settings › Connect an AI agent), sent as `Authorization: Bearer <key>`.",
+	"mcp_no_key": "No access key was sent. Keys are required here: make one in WyattERP (Settings › Connect an AI agent) and run the registration command shown with it, or allow access without a key there.",
 	"mcp_no_term": "There is no glossary term {term}. Read wyatt://glossary for the list.",
 	"mcp_no_versions": "{base} has no versions yet. Start a draft with draft_start.",
 	"mcp_need_family": "Say which family: give `base` and `values`, or a `partname`.",
@@ -108,5 +108,7 @@
 	"mcp_tool_guide_read": "Read how WyattERP works: topic \"guide\" (default: the Guide, with the path from nothing to a part, a worked example and all terms; read it first), \"summary\" (this catalog: its units, classes, operations, size and drafts in progress), \"glossary\" (all terms), or a term id (\"partname\", \"bom_line\"…). The same text is available as resources wyatt://guide, wyatt://catalog/summary and wyatt://glossary.",
 	"mcp_f_topic": "guide (default), summary, glossary, or a term id such as partname.",
 	"mcp_no_topic": "There is no topic {topic}. Use guide, summary, glossary, or a term id from the glossary.",
-	"mcp_orientation_heading": "Working with WyattERP"
+	"mcp_orientation_heading": "Working with WyattERP",
+	"mcp_bad_key": "This access key is not valid here: it was removed, mistyped, or made by another WyattERP. Make a new key in Settings › Connect an AI agent and run the registration command shown with it; it replaces the old registration.",
+	"mcp_placeholder_key": "The Authorization header still holds the placeholder `<your key>` instead of a key. Make a key in Settings › Connect an AI agent and run the registration command shown with it; it replaces this registration."
 }

@@ -94,17 +94,18 @@ export async function removeKey(id: string): Promise<void> {
 }
 
 /** The key a request's bearer token belongs to, when the server is on; noting when it was used. */
-export async function admit(authorization: string | null): Promise<AccessKey | 'off' | null> {
+export async function admit(authorization: string | null): Promise<AccessKey | 'off' | 'none' | 'unknown'> {
 	const a = await load();
 	if (!a.enabled) return 'off';
-	const token = /^Bearer\s+(\S+)$/i.exec(authorization ?? '')?.[1];
-	if (!token) return a.open ? OPEN : null;
+	if (!authorization?.trim()) return a.open ? OPEN : 'none';
+	const token = /^Bearer\s+(\S+)$/i.exec(authorization.trim())?.[1];
+	if (!token) return a.open ? OPEN : 'unknown';
 	const h = Buffer.from(hash(token), 'hex');
 	const found = a.keys.find((k) => {
 		const kh = Buffer.from(k.hash, 'hex');
 		return kh.length === h.length && timingSafeEqual(kh, h);
 	});
-	if (!found) return a.open ? OPEN : null;
+	if (!found) return a.open ? OPEN : 'unknown';
 	// Note the use at most once a minute, so a busy agent does not rewrite the file constantly.
 	const now = Date.now();
 	if (!found.lastUsedAt || now - Date.parse(found.lastUsedAt) > 60_000) {

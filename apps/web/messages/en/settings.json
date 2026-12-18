@@ -241,7 +241,7 @@
 	"agents_step_add": "1. Registration command (run once in a terminal)",
 	"agents_step_json": "Other MCP clients (JSON)",
 	"agents_step_prompt": "2. Prompt for the agent",
-	"agents_prompt": "Connect to the WyattERP MCP server \"wyatt\" at {address} and call its guide_read tool to get oriented (search for it if your tools load on demand). If you can't reach it, stop and tell me.",
+	"agents_prompt": "Connect to the WyattERP MCP server \"wyatt\" at {address} and call its guide_read tool to get oriented (search for it if your tools load on demand). If you can't reach it or it refuses you, stop and tell me the exact error.",
 	"agents_after": "Remove a key to shut that agent out; turning the server off shuts every agent out.",
 	"agents_keys": "Access keys",
 	"agents_made": "Made",
@@ -258,9 +258,9 @@
 	"agents_allow_open": "Allow without a key",
 	"agents_require_keys": "Require keys",
 	"agents_key_help": "The key is the agent's password to this app. It is built into the command and the JSON below, so adding the server gives it to the agent once and for all. Do not paste it into a chat.",
-	"agents_step_add_help": "Run this once in a terminal. It adds the server for every directory (--scope user), with its key. Then start Claude Code again (claude --continue keeps the conversation); a running session does not see a newly added server. Check with claude mcp list, or /mcp inside Claude Code.",
-	"agents_step_add_help_open": "Run this once in a terminal. It adds the server for every directory (--scope user); no key is needed while access is open. Then start Claude Code again (claude --continue keeps the conversation); a running session does not see a newly added server. Check with claude mcp list, or /mcp inside Claude Code.",
+	"agents_step_add_help": "Run this once in a terminal. It replaces any earlier \"wyatt\" registration (the first part may say there was none) and adds the server for every directory, with this key. Then start Claude Code again (claude --continue keeps the conversation); a running session does not see a new server. Check with claude mcp list, or /mcp inside Claude Code.",
+	"agents_step_add_help_open": "Run this once in a terminal. It replaces any earlier \"wyatt\" registration (the first part may say there was none) and adds the server for every directory, with no key. Then start Claude Code again (claude --continue keeps the conversation); a running session does not see a new server. Check with claude mcp list, or /mcp inside Claude Code.",
 	"agents_step_json_help": "For a client configured by a file (Claude Desktop and others): add this to its MCP settings.",
 	"agents_step_prompt_help": "Paste this into a new conversation. It holds no key. guide_read gives the agent everything else: how the catalog works, the rules it must follow, and this catalog's summary. If the agent can't reach the server, check that WyattERP is running, that claude mcp list shows wyatt as connected, and that the session was started after the server was added.",
-	"agents_step_add_help_saved": "Replace <your key> with the key you saved when it was made; it is not shown again. No saved key? Make a new key above and copy the command shown then. Run it once; it adds the server for every directory (--scope user). Then start Claude Code again; a running session does not see a new server."
+	"agents_need_key": "make a key above; the command to run is shown with it, key included (a key is shown only once). Or allow access without a key."
 }

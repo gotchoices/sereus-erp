@@ -32,7 +32,8 @@ const handle: RequestHandler = async ({ request, url }) => {
 	if (!local(url.hostname) || !sameMachineOrigin(request.headers.get('origin'))) return refuse(403, m.mcp_not_local());
 	const who = await admit(request.headers.get('authorization'));
 	if (who === 'off') return refuse(503, m.mcp_off());
-	if (who === null) return refuse(401, m.mcp_no_key());
+	if (who === 'none') return refuse(401, m.mcp_no_key());
+	if (who === 'unknown') return refuse(401, /<your/i.test(request.headers.get('authorization') ?? '') ? m.mcp_placeholder_key() : m.mcp_bad_key());
 	const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
 	const server = agentServer(url);
 	await server.connect(transport);
