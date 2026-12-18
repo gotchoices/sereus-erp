@@ -55,6 +55,7 @@ export function guideText(): string {
 	const notes = chan.notes.map((n) => `- ${m.col_step()} ${n.processIdx}, ${n.type}: ${n.body}${n.measure && 'units' in n.measure ? ` (${n.measure.nominal} ${n.measure.units}, ${n.measure.min}–${n.measure.max})` : ''}`).join('\n');
 	const part = valueMeanings(['1200', '6', '75'], chan.parameters).map((v) => `${v.var} ${v.text}`).join(' · ');
 	return [
+		`# ${m.mcp_orientation_heading()}`, instructions(),
 		`# ${m.guide_title()}`, m.guide_intro(),
 		`## ${m.guide_path_heading()}`, m.guide_path_intro(), path,
 		`## ${m.guide_example_heading()}`, m.guide_example_intro(),

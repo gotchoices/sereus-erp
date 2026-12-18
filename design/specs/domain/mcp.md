@@ -101,17 +101,18 @@ When the user turns it on, the app shows:
 2. a ready command for common agents (for Claude Code:
    `claude mcp add --transport http wyatt http://localhost:5180/mcp --header "Authorization: Bearer <key>"`)
    and the equivalent JSON for clients configured by file;
-3. **a short prompt to paste into a fresh agent**, for example:
+3. **a short prompt to paste into a fresh agent**: only where to connect and what to call to
+   get oriented (owner, December 2026):
 
-   > You can work with WyattERP … through its MCP server named "wyatt" at
-   > http://localhost:5180/mcp. Its tools appear to you as wyatt tools (in Claude Code:
-   > mcp__wyatt__guide_read …). First check that you have them. If you do not, the server is
-   > not added to your MCP client: stop and tell me … If you do, call guide_read, then
-   > guide_read with topic "summary" … Ask me before you release a version, delete anything
-   > or issue part numbers.
+   > Connect to the WyattERP MCP server "wyatt" at http://localhost:5180/mcp and call its
+   > guide_read tool to get oriented (search for it if your tools load on demand). If you
+   > can't reach it, stop and tell me.
 
-   The prompt names the address and says what to do when the tools are missing, because an
-   agent cannot add a server to its own client.
+   Everything else, including how the agent must work (only the changes asked for, ask before
+   destructive tools, never work around the tools through the app's code or database), comes
+   from the orientation: the server instructions, repeated at the top of `guide_read`, since
+   not every client shows instructions to the model. The add-server command uses Claude Code's
+   user scope, so the server is there from any directory.
 
 ## 6. Other clients
 

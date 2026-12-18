@@ -229,7 +229,7 @@
 	"strand_copying": "copying…",
 	"strand_error_variant": "The catalog could not be reached (error variant).",
 	"agents_title": "Connect an AI agent",
-	"agents_help": "An agent can do what the screens here can, with the same rules: look things up, build families, approve parts. It cannot grant or remove access (Settings stays yours). It acts as this machine, so its changes are everyone's. Only programs on this computer can connect.",
+	"agents_help": "An agent can do what the screens here can, with the same rules: look things up, build families, approve parts. It cannot grant or remove access (Settings stays yours). It acts as this machine, so its changes are everyone's. Only programs on this computer can connect: an agent running in the cloud cannot reach it.",
 	"agents_off": "Off.",
 	"agents_on": "On, at {address}",
 	"agents_turn_off": "Turn off",
@@ -241,7 +241,7 @@
 	"agents_step_add": "1. Add the server (Claude Code, once)",
 	"agents_step_json": "Or, for other clients",
 	"agents_step_prompt": "2. Prompt for a fresh agent",
-	"agents_prompt": "You can work with WyattERP, a parametric manufacturing catalog, through its MCP server named \"wyatt\" at {address}. Its tools appear to you as wyatt tools (in Claude Code: mcp__wyatt__guide_read, mcp__wyatt__family_get, …). First check that you have them. If you do not, the server is not added to your MCP client: stop and tell me, and I will add it from WyattERP's Settings › Connect an AI agent (Claude Code must be restarted after adding a server). If you do, call guide_read to learn how the catalog works, then guide_read with topic \"summary\" to see this catalog. Every action in the app is a tool; ask me before you release a version, delete anything or issue part numbers.",
+	"agents_prompt": "Connect to the WyattERP MCP server \"wyatt\" at {address} and call its guide_read tool to get oriented (search for it if your tools load on demand). If you can't reach it, stop and tell me.",
 	"agents_after": "Remove a key to shut that agent out; turning the server off shuts every agent out.",
 	"agents_keys": "Access keys",
 	"agents_made": "Made",
@@ -260,8 +260,8 @@
 	"agents_allow_open": "Allow without a key",
 	"agents_require_keys": "Require keys",
 	"agents_key_help": "The key is the agent's password to this app. It is built into the command and the JSON below, so adding the server gives it to the agent once and for all. Do not paste it into a chat.",
-	"agents_step_add_help": "Run this once in a terminal. Claude Code keeps the address and key in its settings, so every later session can use the server.",
-	"agents_step_add_help_open": "Run this once in a terminal. No key is needed while access is open; if you require keys later, add the server again with a key.",
+	"agents_step_add_help": "Run this once in a terminal. It adds the server for every directory (--scope user), with its key. Then start Claude Code again (claude --continue keeps the conversation); a running session does not see a newly added server. Check with claude mcp list, or /mcp inside Claude Code.",
+	"agents_step_add_help_open": "Run this once in a terminal. It adds the server for every directory (--scope user); no key is needed while access is open. Then start Claude Code again (claude --continue keeps the conversation); a running session does not see a newly added server. Check with claude mcp list, or /mcp inside Claude Code.",
 	"agents_step_json_help": "For a client configured by a file (Claude Desktop and others): add this to its MCP settings.",
-	"agents_step_prompt_help": "Paste this into a new conversation. It holds no key; the agent already has what it needs from step 1. It tells the agent to read the guide first."
+	"agents_step_prompt_help": "Paste this into a new conversation. It holds no key. guide_read gives the agent everything else: how the catalog works, the rules it must follow, and this catalog's summary. If the agent can't reach the server, check that WyattERP is running, that claude mcp list shows wyatt as connected, and that the session was started after the server was added."
 }

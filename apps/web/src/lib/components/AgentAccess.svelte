@@ -17,7 +17,7 @@
 
 	const address = $derived(`${page.url.origin}/mcp`);
 	const command = (token: string | null) =>
-		`claude mcp add --transport http wyatt ${address}${token ? ` --header "Authorization: Bearer ${token}"` : ''}`;
+		`claude mcp add --scope user --transport http wyatt ${address}${token ? ` --header "Authorization: Bearer ${token}"` : ''}`;
 	const json = (token: string | null) =>
 		JSON.stringify({ mcpServers: { wyatt: { type: 'http', url: address, ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}) } } }, null, 2);
 	const nonce = $derived(`${keys.length}.${made?.token.slice(-6) ?? ''}.${Math.random().toString(36).slice(2)}`);
