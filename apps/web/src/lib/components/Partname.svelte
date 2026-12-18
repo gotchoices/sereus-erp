@@ -14,7 +14,7 @@
 	const meanings = $derived(valueMeanings(params, parameters ?? []));
 </script>
 
-<span class="partname" class:stacked>{#if href}<a class="mono" {href}>{partname}</a>{:else}<span class="mono">{partname}</span>{/if}{#if meanings.length}<span class="values">{#each meanings as v, i (i)}{#if i > 0}<span class="sep"> · </span>{/if}<span title={v.description}><span class="mono var">{v.var}</span>&nbsp;{v.text}</span>{/each}</span>{/if}</span>
+<span class="partname" class:stacked>{#if href}<a class="mono" {href}>{partname}</a>{:else}<span class="mono">{partname}</span>{/if}{#if meanings.length}<span class="values">{#each meanings as v, i (i)}{#if i > 0}<span class="sep">{' · '}</span>{/if}<span title={v.description}><span class="mono var">{v.var}</span>&nbsp;{v.text}</span>{/each}</span>{/if}</span>
 
 <style>
 	.values {

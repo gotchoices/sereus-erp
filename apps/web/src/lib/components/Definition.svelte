@@ -7,7 +7,7 @@
 	 */
 	import type { DraftDefinition, NoteDef } from '@wyatt/core/catalog';
 	import Term from '$lib/components/Term.svelte';
-	import { list, m, num } from '$lib/i18n';
+	import { list, m, num, rich } from '$lib/i18n';
 	import { familyHref } from '$lib/links';
 	import { pattern } from '$lib/partname';
 	import { explodeDefault, noteType, paramType } from '$lib/words';
@@ -38,14 +38,17 @@
 	const chain = $derived(v.processes.every((p, i) => p.nextIdx === (v.processes[i + 1]?.idx ?? null)));
 	const missing: string[] = $derived(
 		[
-			!v.spec && m.def_spec(),
-			v.parameters.length === 0 && m.def_parameters(),
-			v.lines.length === 0 && m.def_lines(),
-			v.processes.length === 0 && m.def_routing(),
-			v.processes.length > 0 && v.notes.length === 0 && m.def_notes(),
-			v.documents.length === 0 && m.def_documents(),
+			!v.spec && m.def_none_spec(),
+			v.parameters.length === 0 && m.def_none_parameters(),
+			v.lines.length === 0 && m.def_none_lines(),
+			v.processes.length === 0 && m.def_none_routing(),
+			v.processes.length > 0 && v.notes.length === 0 && m.def_none_notes(),
+			v.documents.length === 0 && m.def_none_documents(),
 		].filter((s) => typeof s === 'string'),
 	);
+	// Choices in a sensible order: numerically when they are all numbers (the model sorts them as text).
+	const choices = <T extends { value: string }>(a: T[]) =>
+		a.every((x) => Number.isFinite(Number(x.value))) ? [...a].sort((x, y) => Number(x.value) - Number(y.value)) : a;
 	const range = (min: number | null, max: number | null) =>
 		min !== null && max !== null ? m.def_range({ min: num(min), max: num(max) }) : min !== null ? m.def_min({ min: num(min) }) : max !== null ? m.def_max({ max: num(max) }) : '';
 </script>
@@ -80,7 +83,7 @@
 						<td class="mono">{p.unitCode ?? ''}</td>
 						<td>
 							{#if p.type === 'enum'}
-								{#each p.allowed as a, j (j)}{#if j > 0}{', '}{/if}<code>{a.value}</code>{#if a.description && a.description !== a.value}&nbsp;<span class="muted">({a.description})</span>{/if}{/each}
+								{#each choices(p.allowed) as a, j (j)}{#if j > 0}{', '}{/if}<code>{a.value}</code>{#if a.description && a.description !== a.value}&nbsp;<span class="muted">({a.description})</span>{/if}{/each}
 							{:else}{range(p.min, p.max)}{/if}
 						</td>
 						<td class="mono">{p.defaultValue ?? ''}</td>
@@ -157,7 +160,7 @@
 				{/each}
 			</tbody>
 		</table>
-		<p class="muted small">{m.def_times_note()}</p>
+		<p class="muted small">{@html rich(m.def_times_note())}</p>
 	</section>
 {/if}
 

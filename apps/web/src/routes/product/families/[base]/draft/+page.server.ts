@@ -5,11 +5,12 @@ import type { DraftDefinition } from '@wyatt/core/catalog';
 import { backendFor } from '$lib/server/data';
 import { errorText } from '$lib/errors';
 import { familyHref, versionHref } from '$lib/links';
+import { m } from '$lib/i18n';
 
 export const load: PageServerLoad = async ({ params, url }) => {
 	const { catalog } = await backendFor(url);
 	const family = await catalog.families.get(params.base);
-	if (!family.ok) error(family.error.kind === 'not-found' ? 404 : 503, family.error.message);
+	if (!family.ok) error(family.error.kind === 'not-found' ? 404 : 503, family.error.kind === 'not-found' ? m.family_not_found({ base: params.base }) : errorText(family.error));
 	const f = family.value;
 	const keep = url.searchParams.get('variant') ? `variant=${url.searchParams.get('variant')}` : '';
 	if (f.draftVer === null) redirect(307, familyHref(f.base, keep));
@@ -17,7 +18,7 @@ export const load: PageServerLoad = async ({ params, url }) => {
 		catalog.versions.get(f.id, f.draftVer), catalog.units.list(), catalog.operations.list(), catalog.families.list(),
 		f.currentVer === null ? Promise.resolve(null) : catalog.versions.get(f.id, f.currentVer),
 	]);
-	if (!draft.ok) error(503, draft.error.message);
+	if (!draft.ok) error(503, errorText(draft.error));
 	return {
 		family: f,
 		draft: draft.value,
@@ -35,7 +36,7 @@ export const actions: Actions = {
 		try {
 			def = JSON.parse(String(form.get('definition') ?? ''));
 		} catch {
-			return fail(400, { error: 'The draft could not be read; nothing was saved.' });
+			return fail(400, { error: m.draft_unreadable() });
 		}
 		const { catalog } = await backendFor(url);
 		const fam = await catalog.families.get(params.base);

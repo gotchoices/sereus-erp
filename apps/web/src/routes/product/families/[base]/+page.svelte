@@ -1,63 +1,169 @@
 <script lang="ts">
-	/** FamilyDetail (design/generated/web/screens/FamilyDetail.md). */
+	/**
+	 * FamilyDetail (design/generated/web/screens/FamilyDetail.md): one family as it is now, its
+	 * progress and next step, its current definition, its parts, where it is used, its versions.
+	 */
 	import { enhance } from '$app/forms';
 	import type { ActionData, PageData } from './$types';
 	import ConfirmButton from '$lib/components/ConfirmButton.svelte';
 	import ApprovePart from '$lib/components/ApprovePart.svelte';
+	import Crumbs from '$lib/components/Crumbs.svelte';
+	import Definition from '$lib/components/Definition.svelte';
+	import NextStep from '$lib/components/NextStep.svelte';
+	import Partname from '$lib/components/Partname.svelte';
+	import Term from '$lib/components/Term.svelte';
+	import { day, m, num, rich } from '$lib/i18n';
 	import { draftHref, familiesHref, familyHref, partHref, versionHref } from '$lib/links';
+	import { classKind, familyStatus, partStatus, versionState } from '$lib/words';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
 	const f = $derived(data.family);
+	const def = $derived(data.definition);
 	const keep = $derived(data.keep);
 	const act = (name: string) => `?/${name}${keep ? `&${keep}` : ''}`;
-	const day = (iso: string | null) => (iso ? iso.slice(0, 10) : '');
-	const approvable = $derived(f.currentVer !== null && f.status !== 'obsolete' && data.cls?.kind !== 'package');
+	const isPackage = $derived(data.cls?.kind === 'package');
+	const approvable = $derived(f.currentVer !== null && f.status !== 'obsolete' && !isPackage);
 	let approving = $state(false);
-	$effect(() => { if (form && 'approveError' in form && form.approveError) approving = true; });
+	$effect(() => {
+		if (form && 'approveError' in form && form.approveError) approving = true;
+	});
+
+	// Where the family stands, and what comes next (global/ui.md, "Saying what comes next").
+	const defined = $derived(!!def && (def.parameters.length > 0 || def.lines.length > 0 || def.processes.length > 0 || !!def.spec));
+	const released = $derived(f.currentVer !== null);
+	const next = $derived.by(() => {
+		if (f.currentVer === null && f.draftVer === null) return 'start';
+		if (f.currentVer === null) return defined ? 'release' : 'define';
+		if (f.draftVer !== null) return 'drafting';
+		if (approvable && data.parts.length === 0) return 'approve';
+		return null;
+	});
 </script>
 
 <svelte:head><title>{f.base} · WyattERP</title></svelte:head>
 
-<p class="crumbs"><a href={familiesHref(keep)}>Families</a> ›</p>
+<Crumbs trail={[{ label: m.families_title(), href: familiesHref(keep) }, { label: f.base, mono: true }]} />
 
 <header>
 	<h1 class="mono">{f.base}</h1>
 	<p class="desc">{f.description}</p>
 	<p class="facts muted">
-		{data.cls ? `${data.cls.name} (${data.cls.kind})` : `class ${f.classPrefix}`} ·
-		unit <span class="mono">{f.unitCode}</span>{data.unit ? ` (${data.unit.name})` : ''} ·
-		{f.status}{f.versionStrict ? ' · version-strict' : ''}
+		<Term id="class">{m.col_class()}</Term>: <code>{f.classPrefix}</code> {data.cls ? `${data.cls.name} (${classKind(data.cls.kind)})` : ''} ·
+		<Term id="unit">{m.col_unit()}</Term>: <code>{f.unitCode}</code>{data.unit ? ` (${data.unit.name})` : ''} ·
+		<Term id="status_family">{m.col_status()}</Term>: {familyStatus(f.status)}{f.versionStrict ? ` · ${m.family_version_strict()}` : ''}
 	</p>
 </header>
 
-<form method="POST" class="actions" use:enhance>
-	{#if f.draftVer !== null}
-		<a class="button primary" href={draftHref(f.base, keep)}>Edit draft v{f.draftVer}</a>
-		<ConfirmButton label="Discard draft" confirm={`Discard draft v${f.draftVer}?`} formaction={act('discardDraft')} />
-	{:else}
-		<button type="submit" formaction={act('startDraft')} class="primary">Start draft v{(f.currentVer ?? 0) + 1}</button>
+<ol class="progress" aria-label={m.family_progress()}>
+	<li class:done={defined}>{m.family_progress_defined()}</li>
+	<li class:done={released}>{released ? m.family_progress_released_ver({ ver: f.currentVer ?? 0 }) : m.family_progress_released()}</li>
+	{#if !isPackage}<li class:done={data.parts.length > 0}>{m.family_progress_parts({ n: data.parts.length, count: num(data.parts.length) })}</li>{/if}
+</ol>
+
+<form method="POST" use:enhance>
+	{#if next === 'start'}
+		<NextStep text={m.family_next_start()}><button type="submit" formaction={act('startDraft')} class="primary">{m.family_start_draft({ ver: 1 })}</button></NextStep>
+	{:else if next === 'define'}
+		<NextStep text={m.family_next_define()}><a class="button primary" href={draftHref(f.base, keep)}>{m.family_open_draft()}</a></NextStep>
+	{:else if next === 'release'}
+		<NextStep text={m.family_next_release()}><a class="button primary" href={draftHref(f.base, keep)}>{m.family_open_draft()}</a></NextStep>
+	{:else if next === 'drafting'}
+		<NextStep text={m.family_next_drafting({ draft: f.draftVer ?? 0, current: f.currentVer ?? 0 })}><a class="button primary" href={draftHref(f.base, keep)}>{m.family_edit_draft({ ver: f.draftVer ?? 0 })}</a></NextStep>
+	{:else if next === 'approve'}
+		<NextStep text={m.family_next_approve()}><button type="button" class="primary" onclick={() => (approving = true)}>{m.approve_button()}</button></NextStep>
 	{/if}
-	{#if f.currentVer === null}
-		<ConfirmButton label="Delete family" confirm={`Delete ${f.base}${f.draftVer !== null ? ' and its draft' : ''}?`} formaction={act('remove')} />
-	{/if}
+
+	<div class="actions">
+		{#if f.draftVer !== null && next !== 'define' && next !== 'release' && next !== 'drafting'}
+			<a class="button" href={draftHref(f.base, keep)}>{m.family_edit_draft({ ver: f.draftVer })}</a>
+		{:else if f.draftVer === null && f.currentVer !== null}
+			<button type="submit" formaction={act('startDraft')} title={m.family_start_draft_why({ ver: f.currentVer + 1, current: f.currentVer })}>{m.family_start_draft({ ver: f.currentVer + 1 })}</button>
+		{/if}
+		{#if f.draftVer !== null}
+			<ConfirmButton label={m.family_discard_draft()} confirm={m.family_discard_confirm({ ver: f.draftVer })} warning={m.family_discard_warning()} formaction={act('discardDraft')} />
+		{/if}
+		{#if f.currentVer === null}
+			<ConfirmButton label={m.family_delete()} confirm={m.family_delete_confirm({ base: f.base })} warning={m.family_delete_warning()} formaction={act('remove')} />
+		{/if}
+	</div>
 </form>
 {#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
 {#if form && 'done' in form && form.done}<p class="muted" role="status">{form.done}</p>{/if}
 
-<section>
-	<h2>Versions</h2>
-	{#if data.versions.length === 0}
-		<p class="muted">No versions. Start a draft to define the family.</p>
+<section id="definition">
+	{#if def}
+		<h2>
+			{#if f.currentVer !== null}
+				{m.family_definition_current({ ver: f.currentVer })}
+				<a class="small" href={versionHref(f.base, f.currentVer, keep)}>{m.family_version_page()}</a>
+			{:else}
+				<span class="draft-mark"><Term id="draft">{m.family_definition_draft({ ver: def.ver })}</Term></span>
+			{/if}
+		</h2>
+		<Definition v={def} base={f.base} {keep} operations={data.operations} components={data.components} />
+	{/if}
+</section>
+
+{#if !isPackage}
+	<section id="parts">
+		<div class="section-head">
+			<h2><Term id="part">{m.col_parts()}</Term></h2>
+			{#if approvable && data.parts.length > 0}<button type="button" onclick={() => (approving = true)}>{m.approve_button()}</button>{/if}
+		</div>
+		{#if data.parts.length === 0}
+			<p class="muted">{@html rich(released ? m.family_parts_none() : m.family_parts_none_unreleased())}</p>
+		{:else}
+			<table>
+				<thead><tr><th><Term id="partname" /></th><th><Term id="part_number" /></th><th><Term id="status_part">{m.col_status()}</Term></th></tr></thead>
+				<tbody>
+					{#each data.parts as p (p.id)}
+						<tr>
+							<td><Partname partname={p.partname} params={p.params} parameters={def?.parameters} href={partHref(p.id, keep)} /></td>
+							<td class="mono">{#if p.pnum !== null}{p.pnum}{:else}<span class="muted">{m.part_no_number()}</span>{/if}</td>
+							<td>{partStatus(p.status)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		{/if}
+	</section>
+{:else}
+	<p class="muted"><Term id="package">{m.family_package_heading()}</Term>: {m.family_package_note()}</p>
+{/if}
+
+<section id="used-in">
+	{#if data.usedIn.length === 0}
+		<p class="muted"><Term id="used_in">{m.family_used_in()}</Term>: {m.family_used_in_none()}</p>
 	{:else}
+		<h2><Term id="used_in">{m.family_used_in()}</Term></h2>
 		<table>
-			<thead><tr><th>Version</th><th>State</th><th>Released</th><th>Change summary</th><th>Minor</th></tr></thead>
+			<thead><tr><th>{m.col_family()}</th><th>{m.col_description()}</th><th>{m.col_versions()}</th><th>{m.col_qty_per()}</th></tr></thead>
+			<tbody>
+				{#each data.usedIn as u (u.base)}
+					<tr>
+						<td class="mono"><a href={familyHref(u.base, keep)}>{u.base}</a></td>
+						<td>{u.description}</td>
+						<td>{u.vers.map((v) => `v${v}`).join(', ')}</td>
+						<td><code>{u.qty}</code></td>
+					</tr>
+				{/each}
+			</tbody>
+		</table>
+	{/if}
+</section>
+
+{#if data.versions.length}
+	<section id="versions">
+		<h2><Term id="version">{m.family_versions()}</Term></h2>
+		<table>
+			<thead><tr><th>{m.col_version()}</th><th>{m.col_state()}</th><th>{m.col_released()}</th><th><Term id="change_summary">{m.col_change_summary()}</Term></th><th><Term id="minor_revision">{m.col_minor()}</Term></th></tr></thead>
 			<tbody>
 				{#each data.versions as v (v.ver)}
-					<tr>
+					<tr class:draft-row={v.state === 'draft'}>
 						<td class="mono">
 							{#if v.state === 'draft'}<a href={draftHref(f.base, keep)}>v{v.ver}</a>{:else}<a href={versionHref(f.base, v.ver, keep)}>v{v.ver}</a>{/if}
 						</td>
-						<td>{v.state}{v.ver === f.currentVer ? ' (current)' : ''}</td>
+						<td>{versionState(v.state)}{v.ver === f.currentVer ? ` (${m.family_current()})` : ''}</td>
 						<td>{day(v.releasedAt)}</td>
 						<td>{v.changeSummary ?? ''}</td>
 						<td>{v.latestMinor > 0 ? `.${v.latestMinor}` : ''}</td>
@@ -65,33 +171,8 @@
 				{/each}
 			</tbody>
 		</table>
-	{/if}
-</section>
-
-<section>
-	<div class="section-head">
-		<h2>Parts</h2>
-		{#if approvable}<button type="button" onclick={() => (approving = true)}>Approve a configuration</button>{/if}
-	</div>
-	{#if data.cls?.kind === 'package'}
-		<p class="muted">A package family: its configurations are sold and exploded on ordering, never stocked or numbered.</p>
-	{:else if data.parts.length === 0}
-		<p class="muted">No parts approved yet.{f.currentVer === null ? ' Release a version first.' : ''}</p>
-	{:else}
-		<table>
-			<thead><tr><th>Partname</th><th>Part number</th><th>Status</th></tr></thead>
-			<tbody>
-				{#each data.parts as p (p.id)}
-					<tr>
-						<td class="mono"><a href={partHref(p.id, keep)}>{p.partname}</a></td>
-						<td class="mono">{p.pnum ?? ''}{#if p.pnum === null}<span class="muted">no number yet</span>{/if}</td>
-						<td>{p.status}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-	{/if}
-</section>
+	</section>
+{/if}
 
 <ApprovePart
 	families={[]}
@@ -104,33 +185,7 @@
 	values={form && 'values' in form ? (form.values ?? null) : null}
 />
 
-<section>
-	<h2>Used in</h2>
-	{#if data.usedIn.length === 0}
-		<p class="muted">Not used in any family.</p>
-	{:else}
-		<table>
-			<thead><tr><th>Family</th><th>Version</th><th>Line</th><th>Child parameters</th><th>Quantity</th></tr></thead>
-			<tbody>
-				{#each data.usedIn as u (`${u.familyId}.${u.ver}.${u.pos}`)}
-					<tr>
-						<td class="mono"><a href={familyHref(u.base, keep)}>{u.base}</a></td>
-						<td>v{u.ver} {u.state}</td>
-						<td>{u.pos}</td>
-						<td class="mono">{u.childParams.join(', ')}</td>
-						<td class="mono">{u.qty}</td>
-					</tr>
-				{/each}
-			</tbody>
-		</table>
-	{/if}
-</section>
-
 <style>
-	.crumbs {
-		margin: 0 0 0.25rem;
-		font-size: 0.9rem;
-	}
 	header h1 {
 		margin-bottom: 0.1rem;
 	}
@@ -139,14 +194,39 @@
 		font-size: 1.05rem;
 	}
 	.facts {
-		margin: 0.25rem 0 0.75rem;
+		margin: 0.25rem 0 0.5rem;
 		font-size: 0.9rem;
+	}
+	.progress {
+		display: flex;
+		gap: 0.25rem;
+		list-style: none;
+		padding: 0;
+		margin: 0.5rem 0;
+		font-size: 0.85rem;
+	}
+	.progress li {
+		padding: 0.1rem 0.6rem;
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		color: var(--text-2);
+	}
+	.progress li::before {
+		content: '○ ';
+	}
+	.progress li.done {
+		color: var(--text);
+		border-color: var(--accent);
+	}
+	.progress li.done::before {
+		content: '✓ ';
+		color: var(--accent);
 	}
 	.actions {
 		display: flex;
 		gap: 0.5rem;
 		align-items: center;
-		margin-bottom: 0.5rem;
+		margin: 0.5rem 0;
 	}
 	section {
 		margin-top: 1.25rem;
@@ -157,10 +237,24 @@
 		gap: 1rem;
 	}
 	.section-head h2 {
-		margin: 0;
+		margin: 0 0 0.4rem;
 	}
 	h2 {
-		font-size: 1.05rem;
+		font-size: 1.1rem;
 		margin: 0 0 0.4rem;
+	}
+	h2 .small {
+		font-size: 0.8rem;
+		font-weight: 400;
+		margin-left: 0.5rem;
+	}
+	.draft-mark {
+		color: var(--draft);
+		background: var(--draft-bg);
+		padding: 0.05rem 0.5rem;
+		border-radius: 3px;
+	}
+	tr.draft-row td {
+		color: var(--draft);
 	}
 </style>

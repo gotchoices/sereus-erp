@@ -1,12 +1,14 @@
 <script lang="ts">
-	/** Notes and QC, grouped by step (DraftEditor consolidation, section 5). */
+	/** Notes and QC checks, grouped by step (DraftEditor consolidation, "Notes and QC"). */
 	import type { DocumentDef, Measure, NoteDef, ProcessDef } from '@wyatt/core/catalog';
+	import { m, rich } from '$lib/i18n';
 	import { newNote } from '$lib/draft';
+	import { noteType } from '$lib/words';
 
 	let { notes = $bindable(), processes, documents }: { notes: NoteDef[]; processes: ProcessDef[]; documents: DocumentDef[] } = $props();
 
 	type Kind = 'none' | 'range' | 'passfail';
-	const kindOf = (m: Measure | null): Kind => (!m ? 'none' : 'passfail' in m ? 'passfail' : 'range');
+	const kindOf = (x: Measure | null): Kind => (!x ? 'none' : 'passfail' in x ? 'passfail' : 'range');
 	function setKind(n: NoteDef, k: Kind): void {
 		n.measure = k === 'none' ? null : k === 'passfail' ? { name: n.measure?.name ?? '', passfail: true } : { name: n.measure?.name ?? '', units: '', nominal: null, min: null, max: null };
 	}
@@ -14,47 +16,49 @@
 </script>
 
 {#if processes.length === 0}
-	<p class="muted">Notes belong to routing steps. Add a step first.</p>
-{/if}
-{#each processes as p (p.idx)}
-	<div class="step">
-		<h4>Step {p.idx} {p.operationCode}{p.description ? `: ${p.description}` : ''}</h4>
-		{#each notes as n, i (i)}
-			{#if n.processIdx === p.idx}
-				<div class="note">
-					<select bind:value={n.type} aria-label="Note type" onchange={() => n.type !== 'qc' && (n.measure = null)}>
-						<option value="step">instruction</option><option value="fig">figure</option><option value="qc">QC check</option>
-					</select>
-					<textarea rows="2" bind:value={n.body} aria-label="Note text"></textarea>
-					<select bind:value={n.documentId} aria-label="Document">
-						<option value={null}>(no document)</option>
-						{#each documents as d (d.id)}<option value={d.id}>{d.name || d.kind}</option>{/each}
-					</select>
-					<button type="button" onclick={() => notes.splice(i, 1)} aria-label="Remove note">✕</button>
-					{#if n.type === 'qc'}
-						{@const kind = kindOf(n.measure)}
-						<div class="measure">
-							<select value={kind} onchange={(e) => setKind(n, e.currentTarget.value as Kind)} aria-label="Measurement">
-								<option value="none">no measurement</option><option value="range">measured value</option><option value="passfail">pass / fail</option>
-							</select>
-							{#if n.measure}
-								<input class="mid" bind:value={n.measure.name} placeholder="what is checked" aria-label="Measure name" />
-								{#if 'units' in n.measure}
-									<input class="tiny" bind:value={n.measure.units} placeholder="mm" aria-label="Units" />
-									<input class="short" type="number" step="any" bind:value={n.measure.nominal} placeholder="nominal" aria-label="Nominal" />
-									<input class="short" type="number" step="any" bind:value={n.measure.min} placeholder="min" aria-label="Min" />
-									<input class="short" type="number" step="any" bind:value={n.measure.max} placeholder="max" aria-label="Max" />
+	<p class="muted">{m.draft_notes_no_steps()}</p>
+{:else}
+	{#if notes.length === 0}<p class="muted">{@html rich(m.draft_notes_empty())}</p>{/if}
+	{#each processes as p (p.idx)}
+		<div class="step">
+			<h4>{m.draft_notes_step({ idx: p.idx, op: p.operationCode })}{p.description ? `: ${p.description}` : ''}</h4>
+			{#each notes as n, i (i)}
+				{#if n.processIdx === p.idx}
+					<div class="note">
+						<select bind:value={n.type} aria-label={m.col_type()} onchange={() => n.type !== 'qc' && (n.measure = null)}>
+							<option value="step">{noteType('step')}</option><option value="fig">{noteType('fig')}</option><option value="qc">{noteType('qc')}</option>
+						</select>
+						<textarea rows="2" bind:value={n.body} aria-label={m.draft_notes_text()} placeholder={n.type === 'qc' ? m.draft_notes_qc_placeholder() : m.draft_notes_placeholder()}></textarea>
+						<select bind:value={n.documentId} aria-label={m.def_documents()}>
+							<option value={null}>{m.draft_notes_no_document()}</option>
+							{#each documents as d (d.id)}<option value={d.id}>{d.name || d.kind}</option>{/each}
+						</select>
+						<button type="button" onclick={() => notes.splice(i, 1)} aria-label={m.remove()} title={m.remove()}>✕</button>
+						{#if n.type === 'qc'}
+							{@const kind = kindOf(n.measure)}
+							<div class="measure">
+								<select value={kind} onchange={(e) => setKind(n, e.currentTarget.value as Kind)} aria-label={m.draft_notes_measurement()}>
+									<option value="none">{m.draft_notes_measure_none()}</option><option value="range">{m.draft_notes_measure_range()}</option><option value="passfail">{m.def_pass_fail()}</option>
+								</select>
+								{#if n.measure}
+									<input class="mid" bind:value={n.measure.name} placeholder={m.draft_notes_measure_name()} aria-label={m.draft_notes_measure_name()} />
+									{#if 'units' in n.measure}
+										<input class="tiny" bind:value={n.measure.units} placeholder="mm" aria-label={m.col_unit()} />
+										<input class="short" type="number" step="any" bind:value={n.measure.nominal} placeholder={m.draft_notes_nominal()} aria-label={m.draft_notes_nominal()} />
+										<input class="short" type="number" step="any" bind:value={n.measure.min} placeholder={m.col_min()} aria-label={m.col_min()} />
+										<input class="short" type="number" step="any" bind:value={n.measure.max} placeholder={m.col_max()} aria-label={m.col_max()} />
+									{/if}
 								{/if}
-							{/if}
-						</div>
-					{/if}
-				</div>
-			{/if}
-		{/each}
-		<button type="button" onclick={() => notes.push(newNote(p.idx))}>+ Note</button>
-	</div>
-{/each}
-{#if orphans.length}<p class="error small">{orphans.length} note(s) belong to a removed step and will be refused on save.</p>{/if}
+							</div>
+						{/if}
+					</div>
+				{/if}
+			{/each}
+			<button type="button" onclick={() => notes.push(newNote(p.idx))}>{m.draft_notes_add()}</button>
+		</div>
+	{/each}
+{/if}
+{#if orphans.length}<p class="error small">{m.draft_notes_orphans({ n: orphans.length })}</p>{/if}
 
 <style>
 	.step { margin-bottom: 0.75rem; }
