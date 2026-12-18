@@ -134,9 +134,15 @@ it afterwards.
 wyatt service [--system]
 ```
 
-Prints a service definition that runs `wyatt serve` at boot (systemd on Linux, launchd on
-macOS) and the commands that install it. On Linux the default is a user unit; `--system`
-writes a system unit run as you.
+Prints a service definition that runs `wyatt serve`, and the commands that install it. On
+Linux it is a systemd user unit, which starts at boot once lingering is on (see "A user service
+instead", below); `--system` writes a system unit run as you. On macOS it is a launchd agent,
+which starts when you log in, not at boot.
+
+The service runs `wyatt serve` with no options, so it forwards ports only if UPnP is saved in
+the machine's settings (`init … --upnp`, or `"upnp": true` in `installation.json`).
+`serve --upnp` asks for that one run only. The service also records the path of the Node.js
+that printed it: after changing Node (with nvm, for instance), print and install it again.
 
 ## Managing the installation
 
@@ -223,8 +229,11 @@ the `wyatt` user (`sudo -iu wyatt`).
    do. Either turn UPnP on in the router and try again, or forward TCP 4101–4103 by hand to the
    address it names; then, with the server stopped, edit `~/.wyatt/installation.json`: set
    `"upnp": false` and `"publicHosts": ["/ip4/<public address>"]` (or `["/dns4/<name>"]`).
-   Stop it with Ctrl-C.
-4. **Run it as a service.**
+   Stop it with Ctrl-C. If you tried it with `wyatt serve --upnp` rather than setting it up
+   with `--upnp`, save it now (`"upnp": true` in `installation.json`): the service does not
+   pass `--upnp`.
+4. **Run it as a service.** A system unit, as here, or a user unit (see "A user service
+   instead", below).
    ```bash
    wyatt service --system > ~/wyatt.service
    exit
@@ -232,7 +241,8 @@ the `wyatt` user (`sudo -iu wyatt`).
    sudo systemctl daemon-reload && sudo systemctl enable --now wyatt  # admin
    sudo journalctl -u wyatt -f                                        # admin: its log
    ```
-   If the box runs a firewall: `sudo ufw allow 4101:4103/tcp` (admin).
+   If the box runs a firewall: `sudo ufw allow 4101:4103/tcp` (admin). UPnP forwards the
+   router's ports, not the box's firewall.
 5. **A recovery key, and an invitation.**
    ```bash
    sudo -iu wyatt
@@ -256,6 +266,25 @@ the `wyatt` user (`sudo -iu wyatt`).
 
 The desktop needs no port forwarding: it reaches the server at its public address, and the
 server reaches it through a relay slot the desktop holds on the server.
+
+**A user service instead.** In place of step 4, the `wyatt` account can run the server as
+its own systemd user unit, with no file under `/etc`. Turn on lingering first: without it a
+user unit does not start at boot and stops when the user logs out.
+
+```bash
+sudo loginctl enable-linger wyatt                        # admin, once
+sudo -iu wyatt
+export XDG_RUNTIME_DIR=/run/user/$(id -u)                # a sudo login has no user bus without it
+mkdir -p ~/.config/systemd/user
+wyatt service > ~/.config/systemd/user/wyatt.service
+systemctl --user daemon-reload && systemctl --user enable --now wyatt
+journalctl --user -u wyatt -f                            # its log
+```
+
+(`sudo machinectl shell wyatt@` gives a login with the user bus already set, in place of
+`sudo -iu wyatt` and the export.) Then go on with step 5. Use `systemctl --user` (stop,
+restart, status) in place of `sudo systemctl` from then on, as the `wyatt` user. UPnP and the
+firewall work the same as with a system unit.
 
 The folder (`~/.wyatt`) holds the machine's identity and owner key: keep it private (it is
 created readable only by its user). A lost server is replaced by inviting a new one, not by
@@ -292,6 +321,9 @@ cd wyatterp && git pull && yarn install && yarn build
 exit
 sudo systemctl restart wyatt        # admin
 ```
+
+With a user unit, restart it as `wyatt` instead: `systemctl --user restart wyatt` (with
+`XDG_RUNTIME_DIR` set, as above).
 
 Upgrade every machine of the installation together: machines on different Sereus releases do
 not sync with each other (each release names its SQL engine version in every transaction). A

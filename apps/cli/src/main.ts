@@ -234,9 +234,13 @@ NoNewPrivileges=true
 
 [Install]
 WantedBy=${system ? 'multi-user.target' : 'default.target'}`);
+  const user = process.env.USER ?? 'wyatt';
   console.error(system
     ? '\nInstall: wyatt service --system | sudo tee /etc/systemd/system/wyatt.service >/dev/null && sudo systemctl daemon-reload && sudo systemctl enable --now wyatt'
-    : '\nInstall: mkdir -p ~/.config/systemd/user && wyatt service > ~/.config/systemd/user/wyatt.service && systemctl --user daemon-reload && systemctl --user enable --now wyatt && sudo loginctl enable-linger $USER');
+    : `\nInstall:\n  sudo loginctl enable-linger ${user}    # an admin, once: start at boot and keep running after logout\n`
+      + '  mkdir -p ~/.config/systemd/user && wyatt service > ~/.config/systemd/user/wyatt.service\n'
+      + '  systemctl --user daemon-reload && systemctl --user enable --now wyatt\n'
+      + 'If systemctl --user cannot connect to the bus (a login by sudo -iu): export XDG_RUNTIME_DIR=/run/user/$(id -u)');
   return 0;
 }
 
