@@ -103,5 +103,6 @@
 	"mcp_f_unit_factor": "Conversion to the dimension's base unit as a fraction factorNum / factorDen (`mm`: 1 / 1000).",
 	"mcp_f_class_prefix": "One letter, digit or `@`. Family names begin with it. Permanent.",
 	"mcp_f_class_kind": "part (configurations are stocked), package (sold, then exploded into parts), custom (made to order).",
-	"mcp_f_op_code": "Letters, digits and `_`, up to 16: `weld`. Permanent."
+	"mcp_f_op_code": "Letters, digits and `_`, up to 16: `weld`. Permanent.",
+	"mcp_not_local": "Agents may connect only from this computer, at localhost, and not from a web page."
 }

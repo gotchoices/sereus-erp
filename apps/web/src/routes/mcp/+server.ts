@@ -8,6 +8,18 @@ import { admit } from '$lib/server/mcp/access';
 import { agentServer } from '$lib/server/mcp/server';
 import { m } from '$lib/i18n';
 
+const LOCAL = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+const local = (host: string) => LOCAL.has(host);
+/** No Origin (an agent's own client), or a page of this app itself. */
+const sameMachineOrigin = (origin: string | null) => {
+	if (!origin) return true;
+	try {
+		return local(new URL(origin).hostname);
+	} catch {
+		return false;
+	}
+};
+
 const refuse = (status: number, text: string) =>
 	new Response(JSON.stringify({ jsonrpc: '2.0', error: { code: -32001, message: text }, id: null }), {
 		status,
@@ -15,6 +27,9 @@ const refuse = (status: number, text: string) =>
 	});
 
 const handle: RequestHandler = async ({ request, url }) => {
+	// Only requests addressed to this computer, and not from a web page on another site: a page
+	// can reach localhost from the browser, and DNS rebinding can make another name point here.
+	if (!local(url.hostname) || !sameMachineOrigin(request.headers.get('origin'))) return refuse(403, m.mcp_not_local());
 	const who = await admit(request.headers.get('authorization'));
 	if (who === 'off') return refuse(503, m.mcp_off());
 	if (who === null) return refuse(401, m.mcp_no_key());

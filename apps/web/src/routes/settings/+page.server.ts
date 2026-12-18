@@ -9,7 +9,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { dataMode, installationStatus } from '$lib/server/data';
 import { installation } from '$lib/server/node';
 import { m } from '$lib/i18n';
-import { addKey, agentAccess, removeKey, setEnabled } from '$lib/server/mcp/access';
+import { addKey, agentAccess, removeKey, setEnabled, setOpen } from '$lib/server/mcp/access';
 
 async function guard<T>(read: () => Promise<T>): Promise<T | null> {
 	try {
@@ -65,6 +65,8 @@ export const actions: Actions = {
 	// settings-08: the agent server and its access keys (domain/mcp.md). Not Installation calls.
 	agentsOn: async () => (await setEnabled(true), { section: 'agents', ok: true as const, result: {} }),
 	agentsOff: async () => (await setEnabled(false), { section: 'agents', ok: true as const, result: {} }),
+	agentsOpen: async () => (await setOpen(true), { section: 'agents', ok: true as const, result: {} }),
+	agentsClosed: async () => (await setOpen(false), { section: 'agents', ok: true as const, result: {} }),
 	agentKey: async ({ request }) => {
 		const f = await request.formData();
 		const nonce = text(f, 'nonce');

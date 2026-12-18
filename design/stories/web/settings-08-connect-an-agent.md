@@ -24,6 +24,7 @@ screens can do, with the same rules, except grant or remove access. Added by the
    a fresh agent so it reads the guide first.
 4. The key is listed under the connections with when it was last used; the user can remove it.
 5. Turning the agent server off ends every connection; turning it on again needs no restart.
+6. On a computer only they use, the user may choose **no key needed on this computer** instead of keys: the setup to copy is then just the address, and the prompt.
 
 ## Acceptance Criteria
 - [ ] From pressing the button to a working agent takes one copy and one paste (plus the
@@ -31,7 +32,8 @@ screens can do, with the same rules, except grant or remove access. Added by the
 - [ ] An agent given only the prompt can read the guide and build, release and approve a
       simple family.
 - [ ] A removed key is refused at once.
-- [ ] Nothing about agents is reachable from another computer.
+- [ ] Nothing about agents is reachable from another computer, or from a web page, with or without keys.
+- [ ] The section is short: one line per item, each longer explanation behind a "?".
 
 ## Questions (for the owner; the working default is used until answered)
 - See docs/legacy/Questions.md §I (Q48–Q51).

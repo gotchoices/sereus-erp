@@ -354,6 +354,7 @@
 		<h2>{m.agents_title()}</h2>
 		<AgentAccess
 			enabled={data.agents.enabled}
+			open={data.agents.open}
 			keys={data.agents.keys}
 			made={ok('agents') && (ok('agents') as { token?: string }).token ? (ok('agents') as { token: string; label: string }) : null}
 			action={(name) => `?/${name}${variant ? `&variant=${variant}` : ''}`}

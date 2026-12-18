@@ -70,6 +70,13 @@ as a tool error the agent can read and act on, never a code or a stack trace.
 * Each connection the user makes is a **named access key** ("Claude on my desktop"): a bearer
   token shown once, listed in Settings with when it was last used, and revocable. No token,
   or a revoked one, is refused.
+* A key is set up **once per agent program** (Claude Code, Claude Desktop…), in that program's
+  MCP settings, not per conversation. The user MAY instead turn on **keyless access**: any
+  program on this computer may connect without a key (owner, December 2026). Simplest on a
+  computer one person uses; it is shown as a choice beside the keys.
+* Whatever the access mode, a request is refused unless it is addressed to this computer
+  (`localhost`, `127.0.0.1`) and comes from no web page or from the app's own page: a web page
+  can reach localhost from the browser, and DNS rebinding can make another name point here.
 * An agent acts **as this machine**, with this machine's rights. Changes are recorded like the
   user's (Open: whether the history also names the access key; Questions Q51).
 * Operations that grant or remove access (invitations, owner grants, recovery keys, removing a

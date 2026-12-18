@@ -102,3 +102,7 @@ family, without a manual or a person beside them. Every rule below serves that.
 * The web target is a workbench: lists are compact tables, and a family's definition fits
   on one screen at typical sizes. Help and guidance add sentences, not panels: a page full of
   explanation is a failure of the first rule as much as a page with none.
+* A screen shows one short line where a newcomer needs a word of explanation; anything longer
+  (why, what happens next, caveats) waits behind a "?" beside it (a Hint, like a term's help
+  mark), not in a paragraph on the page (owner, December 2026). Section explanations on the
+  draft editor and Settings are the next to follow this.

@@ -567,5 +567,6 @@
 	"edit_family_strict": "Version-strict",
 	"edit_family_strict_hint": "For serialized or safety-relevant families: stock whose version is unknown may not fill demand for a particular version.",
 	"edit_family_save": "Save",
-	"edit_family_saved": "Saved."
+	"edit_family_saved": "Saved.",
+	"hint_label": "More about this"
 }

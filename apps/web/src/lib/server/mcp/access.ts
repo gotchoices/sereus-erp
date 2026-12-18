@@ -23,6 +23,8 @@ interface Stored extends AccessKey {
 
 interface AgentAccess {
 	enabled: boolean;
+	/** No key needed: any program on this computer may connect (domain/mcp.md §3). */
+	open: boolean;
 	keys: Stored[];
 }
 
@@ -30,15 +32,18 @@ const FILE = 'mcp.json';
 const MEMORY = Symbol.for('wyatt.web.mcp.access');
 type Holder = { [MEMORY]?: AgentAccess };
 
+/** Who an agent is when keyless access is on and it sent no (known) key. */
+const OPEN: AccessKey = { id: 'open', label: 'no key', createdAt: '', lastUsedAt: null };
+
 const hash = (token: string) => createHash('sha256').update(token).digest('hex');
 
 async function load(): Promise<AgentAccess> {
-	if (dataMode === 'memory') return ((globalThis as Holder)[MEMORY] ??= { enabled: false, keys: [] });
+	if (dataMode === 'memory') return ((globalThis as Holder)[MEMORY] ??= { enabled: false, open: false, keys: [] });
 	try {
 		const s = JSON.parse(await readFile(join(homeDir(), FILE), 'utf8')) as Partial<AgentAccess>;
-		return { enabled: !!s.enabled, keys: Array.isArray(s.keys) ? s.keys : [] };
+		return { enabled: !!s.enabled, open: !!s.open, keys: Array.isArray(s.keys) ? s.keys : [] };
 	} catch {
-		return { enabled: false, keys: [] };
+		return { enabled: false, open: false, keys: [] };
 	}
 }
 
@@ -53,14 +58,22 @@ async function save(a: AgentAccess): Promise<void> {
 }
 
 /** Whether the server is on, and the keys (without their secrets). */
-export async function agentAccess(): Promise<{ enabled: boolean; keys: AccessKey[] }> {
+export async function agentAccess(): Promise<{ enabled: boolean; open: boolean; keys: AccessKey[] }> {
 	const a = await load();
-	return { enabled: a.enabled, keys: a.keys.map(({ hash: _h, ...k }) => k) };
+	return { enabled: a.enabled, open: a.open, keys: a.keys.map(({ hash: _h, ...k }) => k) };
 }
 
 export async function setEnabled(enabled: boolean): Promise<void> {
 	const a = await load();
 	a.enabled = enabled;
+	await save(a);
+}
+
+/** Turn keyless access on (which also turns the server on) or off. */
+export async function setOpen(open: boolean): Promise<void> {
+	const a = await load();
+	a.open = open;
+	if (open) a.enabled = true;
 	await save(a);
 }
 
@@ -85,13 +98,13 @@ export async function admit(authorization: string | null): Promise<AccessKey | '
 	const a = await load();
 	if (!a.enabled) return 'off';
 	const token = /^Bearer\s+(\S+)$/i.exec(authorization ?? '')?.[1];
-	if (!token) return null;
+	if (!token) return a.open ? OPEN : null;
 	const h = Buffer.from(hash(token), 'hex');
 	const found = a.keys.find((k) => {
 		const kh = Buffer.from(k.hash, 'hex');
 		return kh.length === h.length && timingSafeEqual(kh, h);
 	});
-	if (!found) return null;
+	if (!found) return a.open ? OPEN : null;
 	// Note the use at most once a minute, so a busy agent does not rewrite the file constantly.
 	const now = Date.now();
 	if (!found.lastUsedAt || now - Date.parse(found.lastUsedAt) > 60_000) {

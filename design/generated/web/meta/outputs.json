@@ -25,7 +25,7 @@
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/screens/index.md": "07757056caab66027f0c2b83ccb08876c7a6da0f87a979862400bf50b03d26fb",
         "design/specs/web/components/index.md": "8aa0b48b76c985e01c0a3ea89fff45c4509bda80a55b643f53260bd62cc4d19e",
-        "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
+        "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/web/global/glossary.md": "20541d609f97fa7f23dc1324974f5924f897e014da79d0519b98fa5da573c69b",
         "design/specs/web/global/toolchain.md": "d8806fd507718e49aeb6b6b88bed391d177f095d34d4a43d52c9abc9a6c38932",
         "design/specs/domain/product.md": "56c414669209791549a7f4fb6c6c196345c0212ac22df2fb0dd7d18511ed6377"
@@ -57,7 +57,7 @@
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/screens/index.md": "07757056caab66027f0c2b83ccb08876c7a6da0f87a979862400bf50b03d26fb",
-        "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
+        "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/domain/product.md": "56c414669209791549a7f4fb6c6c196345c0212ac22df2fb0dd7d18511ed6377"
       },
       "output": "apps/web/src/routes/product/families/[base]/+page.svelte"
@@ -83,7 +83,7 @@
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/screens/index.md": "07757056caab66027f0c2b83ccb08876c7a6da0f87a979862400bf50b03d26fb",
-        "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
+        "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/domain/product.md": "56c414669209791549a7f4fb6c6c196345c0212ac22df2fb0dd7d18511ed6377"
       },
       "output": "apps/web/src/routes/product/families/[base]/draft/+page.svelte"
@@ -105,7 +105,7 @@
         "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
-        "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
+        "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/domain/product.md": "56c414669209791549a7f4fb6c6c196345c0212ac22df2fb0dd7d18511ed6377"
       },
       "output": "apps/web/src/routes/product/families/[base]/v/[ver]/+page.svelte"
@@ -127,7 +127,7 @@
         "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
-        "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
+        "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/domain/product.md": "56c414669209791549a7f4fb6c6c196345c0212ac22df2fb0dd7d18511ed6377"
       },
       "output": "apps/web/src/routes/product/parts/+page.svelte"
@@ -149,7 +149,7 @@
         "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
-        "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
+        "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/domain/product.md": "56c414669209791549a7f4fb6c6c196345c0212ac22df2fb0dd7d18511ed6377"
       },
       "output": "apps/web/src/routes/product/parts/[ref]/+page.svelte"
@@ -171,7 +171,7 @@
         "design/stories/web/product-01-start-a-family.md": "3292892c02b339acd39eb4f1598f011c849ddc321bebc82fb62ea3481900b803",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
-        "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
+        "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/domain/product.md": "56c414669209791549a7f4fb6c6c196345c0212ac22df2fb0dd7d18511ed6377"
       },
       "output": "apps/web/src/routes/product/reference/+page.svelte"
@@ -266,7 +266,7 @@
         "design/generated/web/screens/Search.md": "d66e6484da6a71bd5348b99382eb274e018be65555dea751db058d2577724210",
         "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
-        "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
+        "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/domain/product.md": "56c414669209791549a7f4fb6c6c196345c0212ac22df2fb0dd7d18511ed6377"
       },
       "output": "apps/web/src/routes/product/search/+page.svelte"
@@ -286,7 +286,7 @@
         "design/stories/web/product-07-learn-by-building.md": "53d70ddae160ecded671acd794055880616ca7af1044150b6219b324e87804a5",
         "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
-        "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
+        "design/specs/web/global/ui.md": "269d154830251c8b8ccdbfc90d8dd7d3ee201c4e9c25ed1bba67d2b5066a31cf",
         "design/specs/web/global/glossary.md": "20541d609f97fa7f23dc1324974f5924f897e014da79d0519b98fa5da573c69b"
       },
       "output": "apps/web/src/routes/guide/+page.svelte"
