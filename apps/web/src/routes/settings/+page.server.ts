@@ -58,12 +58,19 @@ async function act<T>(section: string, body: (f: FormData) => Promise<T>, reques
 
 const DAY = 86_400_000;
 
+/** Nonces of key forms already used: a re-sent form (a reload after a plain POST) makes no second key. */
+const usedNonces = new Set<string>();
+
 export const actions: Actions = {
 	// settings-08: the agent server and its access keys (domain/mcp.md). Not Installation calls.
 	agentsOn: async () => (await setEnabled(true), { section: 'agents', ok: true as const, result: {} }),
 	agentsOff: async () => (await setEnabled(false), { section: 'agents', ok: true as const, result: {} }),
 	agentKey: async ({ request }) => {
-		const label = text(await request.formData(), 'label') || m.agents_default_label();
+		const f = await request.formData();
+		const nonce = text(f, 'nonce');
+		if (!nonce || usedNonces.has(nonce)) return fail(409, { section: 'agents', ok: false as const, message: m.agents_resent() });
+		usedNonces.add(nonce);
+		const label = text(f, 'label') || m.agents_default_label();
 		await setEnabled(true);
 		const { key, token } = await addKey(label);
 		return { section: 'agents', ok: true as const, result: { token, label: key.label } };

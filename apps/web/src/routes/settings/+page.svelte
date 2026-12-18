@@ -358,6 +358,7 @@
 			made={ok('agents') && (ok('agents') as { token?: string }).token ? (ok('agents') as { token: string; label: string }) : null}
 			action={(name) => `?/${name}${variant ? `&variant=${variant}` : ''}`}
 		/>
+		{#if failed('agents')}<p class="error" role="alert">{failed('agents')}</p>{/if}
 	</section>
 {/if}
 

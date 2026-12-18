@@ -18,6 +18,7 @@
 		JSON.stringify({ mcpServers: { wyatt: { type: 'http', url: address, headers: { Authorization: `Bearer ${token}` } } } }, null, 2);
 	const prompt = $derived(m.agents_prompt());
 
+	const nonce = $derived(`${keys.length}.${made?.token.slice(-6) ?? ''}.${Math.random().toString(36).slice(2)}`);
 	let copied: string | null = $state(null);
 	async function copy(value: string) {
 		try {
@@ -51,6 +52,8 @@
 </form>
 
 <form method="POST" action={action('agentKey')} class="row" use:enhance>
+	<!-- One key per press: a reloaded or re-sent form carries a used nonce and makes nothing. -->
+	<input type="hidden" name="nonce" value={nonce} />
 	<label>{m.agents_label()} <input name="label" placeholder={m.agents_default_label()} /></label>
 	<button type="submit" class="primary">{enabled ? m.agents_make_key() : m.agents_turn_on()}</button>
 </form>
@@ -63,8 +66,9 @@
 		{@render block(m.agents_step_prompt(), prompt, 4)}
 		<p class="muted small">{m.agents_after()}</p>
 	</div>
-{:else if enabled}
-	{@render block(m.agents_step_prompt(), prompt, 4)}
+{:else if enabled && keys.length}
+	<p class="muted small">{m.agents_prompt_only()}</p>
+	{@render block(m.agents_step_prompt_again(), prompt, 4)}
 {/if}
 
 {#if keys.length}
