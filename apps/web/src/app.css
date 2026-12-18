@@ -68,3 +68,8 @@ input.wide { min-width: 24rem; }
 .chip { display: inline-flex; gap: 0.2rem; margin: 0 0.5rem 0.25rem 0; }
 label.param { display: inline-flex; flex-direction: column; margin-right: 0.3rem; }
 input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 3px; padding: 0.15rem 0.3rem; }
+
+/* Lists and paragraphs inside messages (rich()). */
+ol.rich, ul.rich { margin: 0.3rem 0; padding-left: 1.2rem; }
+ol.rich li, ul.rich li { margin: 0.15rem 0; }
+.rich-p { display: block; margin: 0.3rem 0; }

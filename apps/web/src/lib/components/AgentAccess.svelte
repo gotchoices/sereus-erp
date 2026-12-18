@@ -21,8 +21,10 @@
 	const json = (token: string | null) =>
 		JSON.stringify({ mcpServers: { wyatt: { type: 'http', url: address, ...(token ? { headers: { Authorization: `Bearer ${token}` } } : {}) } } }, null, 2);
 	const nonce = $derived(`${keys.length}.${made?.token.slice(-6) ?? ''}.${Math.random().toString(36).slice(2)}`);
-	// What to hand an agent: a new key's setup, or (keyless) the setup without one.
-	const setupToken = $derived(made ? made.token : open && enabled ? null : undefined);
+	// The key in the setup to copy: a new key's, none when keyless, or a placeholder for a key
+	// made earlier (shown only once, so the user fills in the one they kept).
+	const setupToken = $derived(made ? made.token : open ? null : undefined);
+	const KEY_PLACEHOLDER = '<your key>';
 
 	let copied: string | null = $state(null);
 	async function copy(value: string) {
@@ -76,15 +78,16 @@
 	</form>
 {/if}
 
-{#if setupToken !== undefined}
-	<div class="made" role="status">
+{#if enabled}
+	<div class:made={!!made} class="setup" role={made ? 'status' : undefined}>
 		{#if made}<p class="warn">{m.agents_key_once({ label: made.label })}<Hint text={m.agents_key_help()} /></p>{/if}
-		{@render block(m.agents_step_add(), setupToken ? m.agents_step_add_help() : m.agents_step_add_help_open(), command(setupToken), 2)}
-		{@render block(m.agents_step_json(), m.agents_step_json_help(), json(setupToken), setupToken ? 8 : 6)}
-		{@render block(m.agents_step_prompt(), m.agents_step_prompt_help(), m.agents_prompt({ address }), 4)}
+		{@render block(m.agents_step_add(), setupToken === undefined ? m.agents_step_add_help_saved() : setupToken ? m.agents_step_add_help() : m.agents_step_add_help_open(), command(setupToken === undefined ? KEY_PLACEHOLDER : setupToken), 2)}
+		{@render block(m.agents_step_prompt(), m.agents_step_prompt_help(), m.agents_prompt({ address }), 3)}
+		<details>
+			<summary>{m.agents_step_json()}</summary>
+			{@render block(m.agents_step_json(), m.agents_step_json_help(), json(setupToken === undefined ? KEY_PLACEHOLDER : setupToken), 8)}
+		</details>
 	</div>
-{:else if enabled && keys.length}
-	{@render block(m.agents_step_prompt_again(), m.agents_prompt_only(), m.agents_prompt({ address }), 4)}
 {/if}
 
 {#if keys.length && !open}
@@ -114,7 +117,9 @@
 	.row { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; margin: 0.4rem 0; }
 	.row label { display: flex; gap: 0.4rem; align-items: center; }
 	.on { color: var(--accent); font-weight: 600; }
-	.made { margin: 0.75rem 0; padding: 0.5rem 0.75rem; border-left: 3px solid var(--accent); background: var(--note-bg); max-width: 56rem; }
+	.setup { margin: 0.75rem 0; max-width: 56rem; }
+	.made { padding: 0.5rem 0.75rem; border-left: 3px solid var(--accent); background: var(--note-bg); }
+	details summary { cursor: pointer; font-size: 0.9rem; color: var(--text-2); }
 	.warn { margin: 0 0 0.4rem; font-weight: 600; }
 	.block { margin: 0.5rem 0; max-width: 56rem; }
 	.block-head { display: flex; gap: 0.3rem; align-items: center; margin-bottom: 0.2rem; }

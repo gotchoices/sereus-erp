@@ -26,13 +26,33 @@ export function hasMsg(key: string): boolean {
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /**
- * A message's light markup as HTML: `code` and [text](/path). Everything else is escaped, so a
+ * A message's light markup as HTML: `code`, [text](/path), and lines starting "- " or "1. "
+ * as lists. Everything else is escaped, so a
  * message (or data shown inside one) can never inject markup. Only for message text.
  */
 export function rich(text: string): string {
-	return escape(text)
-		.replace(/`([^`]+)`/g, '<code>$1</code>')
-		.replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+	const inline = (t: string) =>
+		escape(t)
+			.replace(/`([^`]+)`/g, '<code>$1</code>')
+			.replace(/\[([^\]]+)\]\((\/[^)\s]*)\)/g, '<a href="$2">$1</a>');
+	if (!text.includes('\n')) return inline(text);
+	// Lines: "- item" make a bulleted list, "1. item" a numbered one, the rest are paragraphs.
+	const out: string[] = [];
+	let list: 'ul' | 'ol' | null = null;
+	for (const line of text.split('\n')) {
+		const item = /^\s*(?:(-)|\d+\.)\s+(.*)$/.exec(line);
+		const kind = item ? (item[1] ? 'ul' : 'ol') : null;
+		if (list && kind !== list) {
+			out.push(`</${list}>`);
+			list = null;
+		}
+		if (item) {
+			if (!list) out.push(`<${(list = kind!)} class="rich">`);
+			out.push(`<li>${inline(item[2]!)}</li>`);
+		} else if (line.trim()) out.push(`<span class="rich-p">${inline(line)}</span>`);
+	}
+	if (list) out.push(`</${list}>`);
+	return out.join('');
 }
 
 /** A number in the reader's locale. Grouping is off for values that are names, like parameter values. */
