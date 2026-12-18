@@ -92,6 +92,11 @@ A second installation beside your real one needs its own folder and port:
 `WYATT_HOME=~/.wyatt-dev yarn app --port 5181`. Without `--port`, `yarn app` finds the first
 one already answering on 5180 and only opens the browser on it.
 
+An AI agent can work with the catalog too: in the app, Settings › Connect an AI agent turns on
+an MCP server at `/mcp` (this computer only) and gives you a key, a ready `claude mcp add`
+command and a prompt for a fresh agent. Every screen action is a tool
+([design/specs/domain/mcp.md](design/specs/domain/mcp.md)).
+
 The app's text lives in `apps/web/messages/en/*.json` (Paraglide). Term explanations come from
 [design/specs/web/global/glossary.md](design/specs/web/global/glossary.md): after changing it,
 run `yarn glossary` in `apps/web`.

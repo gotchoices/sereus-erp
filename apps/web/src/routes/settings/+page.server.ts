@@ -9,6 +9,7 @@ import type { Actions, PageServerLoad } from './$types';
 import { dataMode, installationStatus } from '$lib/server/data';
 import { installation } from '$lib/server/node';
 import { m } from '$lib/i18n';
+import { addKey, agentAccess, removeKey, setEnabled } from '$lib/server/mcp/access';
 
 async function guard<T>(read: () => Promise<T>): Promise<T | null> {
 	try {
@@ -19,8 +20,9 @@ async function guard<T>(read: () => Promise<T>): Promise<T | null> {
 }
 
 export const load: PageServerLoad = async ({ url }) => {
+	const agents = await agentAccess();
 	if (dataMode === 'memory') {
-		return { status: null as StatusReport | null, machines: null, invitations: null, ownerKeys: null, error: null as string | null, choose: false };
+		return { status: null as StatusReport | null, machines: null, invitations: null, ownerKeys: null, error: null as string | null, choose: false, agents };
 	}
 	try {
 		const inst = await installation();
@@ -32,9 +34,10 @@ export const load: PageServerLoad = async ({ url }) => {
 			ownerKeys: await guard<OwnerKeyReport[]>(() => inst.ownerKeys()),
 			error: null,
 			choose: url.searchParams.has('choose'),
+			agents,
 		};
 	} catch (err) {
-		return { status: null, machines: null, invitations: null, ownerKeys: null, error: m.settings_node_down({ error: err instanceof Error ? err.message : String(err) }), choose: false };
+		return { status: null, machines: null, invitations: null, ownerKeys: null, error: m.settings_node_down({ error: err instanceof Error ? err.message : String(err) }), choose: false, agents };
 	}
 };
 
@@ -56,6 +59,16 @@ async function act<T>(section: string, body: (f: FormData) => Promise<T>, reques
 const DAY = 86_400_000;
 
 export const actions: Actions = {
+	// settings-08: the agent server and its access keys (domain/mcp.md). Not Installation calls.
+	agentsOn: async () => (await setEnabled(true), { section: 'agents', ok: true as const, result: {} }),
+	agentsOff: async () => (await setEnabled(false), { section: 'agents', ok: true as const, result: {} }),
+	agentKey: async ({ request }) => {
+		const label = text(await request.formData(), 'label') || m.agents_default_label();
+		await setEnabled(true);
+		const { key, token } = await addKey(label);
+		return { section: 'agents', ok: true as const, result: { token, label: key.label } };
+	},
+	agentRemove: async ({ request }) => (await removeKey(text(await request.formData(), 'id')), { section: 'agents', ok: true as const, result: {} }),
 	nameMachine: ({ request }) => act('machines', async (f) => (await installation()).nameMachine(text(f, 'peerId'), text(f, 'label')), request),
 	invite: ({ request }) => act('invite', async (f) => {
 		const days = Math.min(30, Math.max(1, Number(text(f, 'days')) || 7));

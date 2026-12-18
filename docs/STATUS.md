@@ -290,6 +290,17 @@ needs no cross-strand joins, postings or Bonum.
          `@wyatt/core`.
        * Not modelled yet: a pending part number (taken here, not yet confirmed by the other
          machines); the part page shows the number once issued.
+   * ✅ Agents through MCP (December 2026; domain/mcp.md, story settings-08). Settings ›
+     Connect an AI agent turns on `/mcp` in the running web app and makes a named access key,
+     shown once in a ready `claude mcp add` command, with JSON for other clients and a prompt
+     for a fresh agent. 22 tools on the same model operations as the screens (refusals in the
+     same words), the Guide, glossary and catalog summary as resources, an `orient` prompt.
+     `yarn test` (apps/web) checks parity: every screen action has a tool, except Settings and
+     Setup (Q48). Tried with the MCP SDK's own client: create, save, release, approve, and the
+     refusals. Not yet: output schemas on tools; a `wyatt mcp` for the server (Q49); naming the
+     access key in the catalog's history (Q51).
+   * ✅ Edit a family (story product-01 step 6): description, status, version-strict; name and
+     unit until the first release.
    * ⬜ Faster bulk writes for restore and imports: batch many writes in one transaction
      where the model allows, measure on a strand, and take what we find to Sereus as
      issues or PRs (the ATI import: 1–4 s per write, growing with table size).

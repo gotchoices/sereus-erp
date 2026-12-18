@@ -12,7 +12,8 @@
 			"./messages/{locale}/app.json",
 			"./messages/{locale}/glossary.json",
 			"./messages/{locale}/guide.json",
-			"./messages/{locale}/settings.json"
+			"./messages/{locale}/settings.json",
+			"./messages/{locale}/mcp.json"
 		]
 	}
 }

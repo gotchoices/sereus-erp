@@ -20,6 +20,9 @@ import { resolve } from 'node:path';
 import { defaultNetwork, Installation } from '@wyatt/node';
 
 const KEY = Symbol.for('wyatt.web.installation');
+
+/** This machine's folder (WYATT_HOME, default apps/web/.wyatt). */
+export const homeDir = (): string => resolve(process.env.WYATT_HOME ?? '.wyatt');
 type Holder = { [KEY]?: Promise<Installation> };
 
 export function installation(): Promise<Installation> {
@@ -40,7 +43,7 @@ async function open(): Promise<Installation> {
 		delete (globalThis as { [LEGACY]?: unknown })[LEGACY];
 		await legacy.then((n) => n.stop()).catch(() => {});
 	}
-	const home = resolve(process.env.WYATT_HOME ?? '.wyatt');
+	const home = homeDir();
 	const port = process.env.WYATT_PORT ? Number(process.env.WYATT_PORT) : undefined;
 	const network = defaultNetwork('desktop', {
 		...(port !== undefined ? { port } : {}),

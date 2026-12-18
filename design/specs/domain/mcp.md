@@ -101,8 +101,9 @@ When the user turns it on, the app shows:
 ## 6. Other clients
 
 The `wyatt` command MAY offer the same server later (`wyatt mcp`), for a server machine or for
-agents that only speak stdio. It would be the same package (`packages/mcp`), started by
-`@wyatt/node` the way the web app starts it (Q49).
+agents that only speak stdio. It would be the same server, moved into a package (`packages/mcp`) and started by
+`@wyatt/node` (Q49). Today it lives in the web app (`apps/web/src/lib/server/mcp`), because
+its words are the app's messages; moving it means moving those messages with it.
 
 ## 7. Keeping parity
 

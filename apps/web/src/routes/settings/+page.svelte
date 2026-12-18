@@ -10,6 +10,7 @@
 	import { page } from '$app/state';
 	import ConfirmButton from '$lib/components/ConfirmButton.svelte';
 	import Term from '$lib/components/Term.svelte';
+	import AgentAccess from '$lib/components/AgentAccess.svelte';
 	import { m, rich, num, dayTime, list } from '$lib/i18n';
 
 	let { data, form }: { data: PageData; form: ActionData } = $props();
@@ -77,7 +78,7 @@
 {:else}
 	<nav class="toc" aria-label={m.settings_toc_label()}>
 		<a href="#machine">{m.settings_this_machine()}</a> · <a href="#machines">{m.settings_machines()}</a> · <a href="#owner-keys">{m.settings_owner_keys()}</a> ·
-		<a href="#strands">{m.settings_catalogs()}</a> · <a href="#backup">{m.settings_backup()}</a>
+		<a href="#strands">{m.settings_catalogs()}</a> · <a href="#backup">{m.settings_backup()}</a> · <a href="#agents">{m.agents_title()}</a>
 	</nav>
 
 	<!-- settings-01 -->
@@ -344,6 +345,19 @@
 			<p class="notice">{m.settings_restored({ counts: list(Object.entries((ok('restore') as { restored: Record<string, number> }).restored).map(([table, n]) => m.settings_restored_table({ count: num(n), table }))) })}</p>
 		{/if}
 		{#if failed('restore')}<p class="error" role="alert">{@html rich(failed('restore') ?? '')}</p>{/if}
+	</section>
+{/if}
+
+{#if !data.error}
+	<!-- settings-08 -->
+	<section id="agents">
+		<h2>{m.agents_title()}</h2>
+		<AgentAccess
+			enabled={data.agents.enabled}
+			keys={data.agents.keys}
+			made={ok('agents') && (ok('agents') as { token?: string }).token ? (ok('agents') as { token: string; label: string }) : null}
+			action={(name) => `?/${name}${variant ? `&variant=${variant}` : ''}`}
+		/>
 	</section>
 {/if}
 

@@ -18,7 +18,7 @@
       ],
       "depHashes": {
         "design/generated/web/screens/FamilyList.md": "8d998de58eef71241046b361f756bf25162a723e63dffbf3aa5557f1c3ddca6d",
-        "design/stories/web/product-01-start-a-family.md": "93f50190b7ff1b3216c9f34d636957940f0c977762b4fb4f0fdd2c2297367998",
+        "design/stories/web/product-01-start-a-family.md": "3292892c02b339acd39eb4f1598f011c849ddc321bebc82fb62ea3481900b803",
         "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
         "design/stories/web/product-07-learn-by-building.md": "53d70ddae160ecded671acd794055880616ca7af1044150b6219b324e87804a5",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
@@ -168,7 +168,7 @@
       "depHashes": {
         "design/generated/web/screens/ReferenceData.md": "1b6e7b708beccf414d0d83aefb56f1e1bae4e06c6825fb0dd47dc5c32fe707e2",
         "design/stories/web/product-05-reference-data.md": "af2fa5b38298bf750aa9377031d8d59df340003baf7c4649939641e6212b35fa",
-        "design/stories/web/product-01-start-a-family.md": "93f50190b7ff1b3216c9f34d636957940f0c977762b4fb4f0fdd2c2297367998",
+        "design/stories/web/product-01-start-a-family.md": "3292892c02b339acd39eb4f1598f011c849ddc321bebc82fb62ea3481900b803",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/global/ui.md": "e701f7b9bd066ac2413d0edc635a520883e6dbb9872231d635b2319e7fe09995",
@@ -187,7 +187,7 @@
         "design/specs/domain/architecture.md"
       ],
       "depHashes": {
-        "design/generated/web/screens/Settings.md": "72c0786678596ac0d8dc772945f740f0727919ce561cb1d72acbc2f5af50b905",
+        "design/generated/web/screens/Settings.md": "5529642c10c4b17a7b6615f2e94255e02a43e5dd992acceb39e79db26c24e90c",
         "design/stories/web/settings-01-this-device.md": "ecea9eca985edb610447153a7ef111f77116fb36b6069e46f7137227c318fc60",
         "design/specs/project.md": "4ab6f93d58ee1c47ebfdd4bc151da261a7bfdc698bae69df3fb009bec951dab1",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
@@ -232,7 +232,7 @@
         "design/specs/domain/operations.md": "341f61eb0b6c71e76b6c6419bd199d17f5809ab0d9a8f0c71cd9c7b8239e339c",
         "design/specs/domain/purchasing.md": "95df57b407fa4e9c39d998fbc5c04b810c05b7a1ea97b8d6ac017da3345c20b7",
         "design/specs/domain/deployment.md": "1d9f2d60fa838bc492bec2d1dd8ce90c0039081b09b2fe62a9a836697f018ba2",
-        "design/specs/domain/index.md": "7d27a5554093a34b24c096fac86dd302f74ff201d37b6386033c01e5e3d02605",
+        "design/specs/domain/index.md": "62dbb45b51e7aa928c8ad3cbdc479f09b1740e040795544c573321ec028e18e2",
         "design/specs/domain/bom-engine.md": "d9da60c540d2e779669c124c02d864376dcb9a856b782fc321e614fd4c03233f",
         "design/specs/web/navigation.md": "c978c35ca629a4145b87e12c1f60d694f0797a288a4e1166116261d15a55ebd9",
         "design/specs/web/screens/index.md": "07757056caab66027f0c2b83ccb08876c7a6da0f87a979862400bf50b03d26fb",
@@ -245,7 +245,7 @@
         "design/stories/web/product-04-approve-configurations.md": "d0697e69175b77a62e8390f36fc0aa8e22fb44d830f393e3a08da03380fd4912",
         "design/stories/web/product-06-find-and-understand.md": "018551136d953912070974bab1a0a0dce618b1a4cfb20bb3a4353b685fabeecc",
         "design/stories/web/settings-02-start-or-join.md": "36dc12e35ef29d2c2aab7110be652ea9478d69d9f02fadc5c93caab403614ade",
-        "design/stories/web/product-01-start-a-family.md": "93f50190b7ff1b3216c9f34d636957940f0c977762b4fb4f0fdd2c2297367998",
+        "design/stories/web/product-01-start-a-family.md": "3292892c02b339acd39eb4f1598f011c849ddc321bebc82fb62ea3481900b803",
         "design/stories/web/settings-01-this-device.md": "ecea9eca985edb610447153a7ef111f77116fb36b6069e46f7137227c318fc60",
         "design/stories/web/settings-07-backup.md": "b864fe9c30604dca90f324dd2f2eb66ad67a1e2d43a0017ca23dfd1fc69840a0",
         "design/stories/web/product-03-release-the-first-version.md": "0899e4fac7aca2bb7fcc77b4bc13a2ee04d71c5a8777f87428dffc6c23e5029f",

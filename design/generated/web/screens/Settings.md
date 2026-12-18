@@ -1,5 +1,5 @@
 ---
-provides: ["screen:Settings"]
+provides: ["screen:Settings", "component:AgentAccess", "endpoint:mcp"]
 mocks: []
 dependsOn:
   - design/stories/web/settings-01-this-device.md
@@ -8,6 +8,8 @@ dependsOn:
   - design/stories/web/settings-05-strands.md
   - design/stories/web/settings-06-move-a-machine.md
   - design/stories/web/settings-07-backup.md
+  - design/stories/web/settings-08-connect-an-agent.md
+  - design/specs/domain/mcp.md
   - design/specs/domain/deployment.md
   - design/specs/project.md
   - design/specs/web/navigation.md
@@ -58,6 +60,33 @@ Refusals are shown in the section that asked, in words.
 - **Backup:** Export (downloads `<company>-catalog-<date>.yaml`); Restore: choose a file, see
   what it holds (company, catalog, date, counts), confirm.
 - **Memory mode:** one paragraph; no sections.
+
+## Connect an AI agent (settings-08, domain/mcp.md)
+
+The last section, `#agents`, shown in memory mode too (`src/lib/components/AgentAccess.svelte`):
+what an agent can do and that it acts as this machine; on/off ("On, at
+http://localhost:5180/mcp"); **Turn on and make a key** / **Make a key** for a named agent. A new
+key is shown once, inside a ready `claude mcp add --transport http …` command, the JSON for
+file-configured clients, and the prompt to paste into a fresh agent. Keys are listed with when
+they were made and last used; removing one is confirmed in place.
+
+Actions: `?/agentsOn`, `?/agentsOff`, `?/agentKey` (turns the server on), `?/agentRemove`.
+
+The server itself (`/mcp`, `src/routes/mcp/+server.ts`): stateless Streamable HTTP
+(`WebStandardStreamableHTTPServerTransport`, JSON responses), refused with 503 while off and
+401 without a valid key. `src/lib/server/mcp/`:
+
+| Piece | File |
+|---|---|
+| On/off and keys (`<WYATT_HOME>/mcp.json`, hashes only) | `access.ts` |
+| Tools, each naming the screen actions it matches; `NOT_FOR_AGENTS` | `tools.ts` |
+| Instructions, the Guide and glossary as Markdown, the catalog summary | `texts.ts` |
+| Server: tools, resources (`wyatt://guide`, `wyatt://glossary[/term]`, `wyatt://catalog/summary`, `wyatt://family/{base}`), prompt `orient` | `server.ts` |
+| Words | `messages/en/mcp.json` |
+
+The search screen and `catalog_search` share `src/lib/server/search.ts`. `yarn test` runs
+`scripts/check-mcp-parity.mjs`: every screen form action has a tool unless its route is in
+`NOT_FOR_AGENTS` (Settings and Setup: Q48), and every tool's action exists.
 
 ## Not yet
 
