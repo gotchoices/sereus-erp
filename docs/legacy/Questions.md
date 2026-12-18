@@ -221,3 +221,21 @@ answer inline if one is wrong.
 47. **Starting the Guide:** should a brand-new installation open on the Guide, rather than
     on the empty family list that links to it? *Default: the family list, with "Start your
     first family" and "Read the guide" side by side.*
+
+## I. Agents through MCP (December 2026)
+
+Raised drafting design/specs/domain/mcp.md and story settings-08. Working defaults are in use;
+answer inline if one is wrong.
+
+48. **What agents may not do:** you asked for every UI function. Should that include the
+    operations that grant or remove access (invitations, owner grants, recovery keys, removing
+    a machine, exporting an owner key, restore)? *Default: not in the first version; the
+    agent is told to ask the user to do those in the app.*
+49. **Where the server runs:** in the web app only (localhost), or also in `wyatt serve` on a
+    server, reachable from elsewhere with a key? *Default: the web app only, on this computer;
+    `wyatt mcp` (stdio) later.*
+50. **Access keys:** one per connection the user makes, kept until removed, surviving a
+    restart of the app? *Default: yes.*
+51. **History:** should a change made by an agent be marked as such (which access key), beside
+    the machine that made it? *Default: yes, once the catalog records who changed what
+    beyond releases; until then, only the server log says.*

@@ -369,6 +369,7 @@ The reasoning is in [Design.md](Design.md).
 | A strand's name, purpose and company, and the machines' names, are kept in the catalog strand (`About`, `Machine`) until a party-wide strand exists | agent, November 2026 (deployment.md §4, §7) |
 | A new installation or catalog is offered a starting set of units, classes and operations, on by default | owner, November 2026 (product-05 Q4) |
 | The web app's text is all messages (Paraglide), English only for now; term explanations come from one glossary spec, shown beside terms and gathered in an in-app Guide whose worked example is drawn with the screens' own components | owner, December 2026 (global/ui.md, product-07) |
+| Agents work through an MCP server with parity: every UI action is a tool on the same model operations, and agents learn from the same guide and glossary as people. Off until the user turns it on; localhost, named revocable access keys (domain/mcp.md) | owner, December 2026 |
 
 ## Open items
 
