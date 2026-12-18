@@ -197,7 +197,8 @@ needs no cross-strand joins, postings or Bonum.
          `serve` runs;
        * the web app: a first-run page (`/setup`, settings-02) and Settings sections for
          machines, owner keys, catalogs and backup (settings-03 to -07). `yarn app` runs it on
-         `~/.wyatt-web` for real use; `yarn dev` still starts a sample installation.
+         `~/.wyatt-web` for real use (the production build, rebuilt when out of date, localhost
+         only, and opens the browser on macOS, Linux and Windows; tried on macOS only); `yarn dev` still starts a sample installation.
        * Catalog schema 0.2.0 adds `About` (name, purpose, company) and `Machine` (names); a
          starting set of units, classes and operations is offered at founding (product-05 Q4);
          YAML export and restore (`@wyatt/core/catalog` backup.ts) keep IDs, part numbers and
@@ -352,6 +353,30 @@ The reasoning is in [Design.md](Design.md).
 | A new installation or catalog is offered a starting set of units, classes and operations, on by default | owner, November 2026 (product-05 Q4) |
 
 ## Open items
+
+* ❓ **The web app from a static site** (owner's question, December 2026: serve it from, say,
+  sereus.org). Feasible, but not a deployment change: the browser tab becomes the machine.
+  Today SvelteKit's server (`adapter-node`) runs the Sereus node through `@wyatt/node`, and
+  11 server files (`+page.server.ts`, `+layout.server.ts`) read and write through it. A static
+  build needs:
+  * a browser version of `@wyatt/node`: keys and blocks in IndexedDB
+    (`@optimystic/db-p2p-storage-web`, as Sereus's `reference-app-web` does), WebSocket, WebRTC
+    and relay transports, no folder lock or admin channel. `@wyatt/core` imports no `node:`
+    module, so it should carry over;
+  * the server loads and form actions moved into the client (`adapter-static`);
+  * **TLS on the server.** An https page can dial only `wss://`, and the server offers plain
+    `ws` on 4102 and 4103. That needs a certificate, for instance a reverse proxy (Caddy, with
+    the DuckDNS name) in front of both ports, *and* cadre-core advertising those addresses as
+    `/tls/ws` or `/wss` on the proxy's ports. Sereus has no such setting today (its
+    strand-addressing doc: nothing gives a listener a certificate): a Sereus request.
+  * Browser limits to design for: data in browser storage can be evicted (ask for persistent
+    storage; the server holds every catalog anyway), the tab is a machine only while open, two
+    tabs share one identity, and the owner key lives in the browser (back it up).
+  * Whoever controls the site controls the code that holds the keys, and every machine must
+    run the same release, so a site would serve each release at its own path.
+  Roughly one to two weeks, most of it the browser `@wyatt/node` and moving the server
+  code into the client. The cheaper step first: the TLS proxy, which an https page needs
+  however the app is served.
 
 * ❓ **Roles and signed writes in the schemas.** catalog.qsql records the writer (`Actor`)
   through mutation context, but the value is asserted by the writer, not verified. Role

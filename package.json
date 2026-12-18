@@ -12,6 +12,7 @@
     "build": "yarn workspaces foreach --all --topological --exclude sereus-erp run build",
     "test": "yarn workspaces foreach --all --topological --exclude sereus-erp run test",
     "typecheck": "yarn workspaces foreach --all --topological --exclude sereus-erp run typecheck",
+    "app": "yarn workspace @wyatt/web app",
     "cli": "yarn workspace @wyatt/cli build && node apps/cli/dist/main.js",
     "wyatt": "node apps/cli/dist/main.js"
   },

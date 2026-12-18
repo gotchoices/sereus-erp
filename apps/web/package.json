@@ -15,7 +15,7 @@
     "dev_loop": "scripts/dev-loop.sh",
     "import:ati": "node scripts/import-ati.ts",
     "dev:ati": "WYATT_HOME=../../data/wyatt-ati WYATT_SEED=none WYATT_LABEL='ATI 2014 test data' scripts/dev-loop.sh 5175",
-    "app": "WYATT_SEED=none WYATT_HOME=${WYATT_HOME:-$HOME/.wyatt-web} vite dev --port ${PORT:-5180} --strictPort"
+    "app": "node scripts/app.mjs"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^5.0.0",

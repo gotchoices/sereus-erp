@@ -23,11 +23,17 @@ On a server, with Node.js 22 or later (developed on 24) and git:
 ```bash
 git clone https://github.com/gotchoices/sereus-erp.git wyatterp && cd wyatterp
 corepack enable && yarn install && yarn build
-alias wyatt="node $PWD/apps/cli/dist/main.js"
+mkdir -p ~/.local/bin
+ln -sf "$PWD/node_modules/.bin/wyatt" ~/.local/bin/wyatt   # the wyatt command, from anywhere
 
 wyatt init new --name "office server" --company "Acme Manufacturing" --public erp.example.com
-wyatt serve                                  # leave running (or: wyatt service, below)
+wyatt serve        # leave running (--upnp: ask the router to forward the ports; or: wyatt service, below)
 ```
+
+The link puts `wyatt` on your path: `~/.local/bin` is on it in most Linux distributions (log in
+again if the folder is new); on macOS, add it. Inside the checkout, `yarn wyatt …` works without
+the link. Don't use `npx wyatt` outside the checkout: it fetches an unrelated npm package of that
+name.
 
 In a second terminal on the server:
 
@@ -36,9 +42,11 @@ wyatt owner-grant --label "recovery" --backup > recovery.txt   # print it, keep 
 wyatt invite --label "front office" > invite.txt               # one invitation per machine
 ```
 
-On a desktop (the same checkout, built), start the web app with `cd apps/web && yarn app` and
-open http://localhost:5180. It keeps its data in `~/.wyatt-web` (`WYATT_HOME` to change it).
-Choose **Join an existing installation**, and paste the invitation. The catalog
+On a desktop (the same checkout), run `yarn app` in the checkout. It builds what is out of
+date, starts the web app at http://localhost:5180 and opens it in the browser (macOS, Linux or
+Windows); Ctrl-C stops it. It keeps its data in `~/.wyatt-web` (`WYATT_HOME` to change it),
+and listens on this computer only, as it has no login. `--no-open` skips the browser, `--port`
+picks another port. Choose **Join an existing installation**, and paste the invitation. The catalog
 copies over, and the app opens on it. Or join another server from its terminal:
 
 ```bash
@@ -195,7 +203,10 @@ the `wyatt` user (`sudo -iu wyatt`).
    sudo -iu wyatt
    git clone https://github.com/gotchoices/sereus-erp.git wyatterp && cd wyatterp
    yarn install && yarn build                             # answer Y if asked to download yarn
-   echo "alias wyatt='node $HOME/wyatterp/apps/cli/dist/main.js'" >> ~/.bashrc && . ~/.bashrc
+   mkdir -p ~/.local/bin
+   ln -sf "$PWD/node_modules/.bin/wyatt" ~/.local/bin/wyatt   # the wyatt command, from anywhere
+   exit                                                   # log in again, so ~/.local/bin is on the path:
+   sudo -iu wyatt
    ```
 2. **Set it up.** `--upnp` asks the router to forward the ports whenever the server runs.
    Add `--public <name>` if you have a DNS name for the router's address; without one, the
@@ -233,10 +244,10 @@ the `wyatt` user (`sudo -iu wyatt`).
    on the server's own network: fix forwarding first (`wyatt status`), then invite again.
 6. **Join from the desktop.** In the desktop's checkout, at the server's commit:
    ```bash
-   git pull && yarn install && yarn build
-   cd apps/web && WYATT_HOME=~/.wyatt-trial yarn app
+   git pull && yarn install
+   WYATT_HOME=~/.wyatt-trial yarn app
    ```
-   Open http://localhost:5180, choose **Join an existing installation**, name the desktop and
+   It builds, then opens http://localhost:5180 in the browser. Choose **Join an existing installation**, name the desktop and
    paste the text of `invite.txt`. The catalog copies over and the app opens on it.
    `WYATT_HOME` picks a folder of its own, so a folder you already use is left alone.
 7. **Check.** In the web app, Settings lists both machines. A family added in the web app
