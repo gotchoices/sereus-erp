@@ -59,7 +59,7 @@
 			<textarea name="compatNotes" rows="2" placeholder={m.release_compat_placeholder()}>{compatNotes ?? ''}</textarea>
 		</label>
 		<p class="warning">{m.release_final()}</p>
-		{#if error}<p class="error" role="alert">{error}</p>{/if}
+		{#if error}<p class="error" role="alert">{@html rich(error)}</p>{/if}
 		<div class="actions">
 			<button type="button" onclick={() => (open = false)}>{m.cancel()}</button>
 			<button type="submit" class="primary" disabled={busy}>{busy ? m.release_busy() : m.release_title({ ver })}</button>

@@ -103,7 +103,7 @@
 >
 	<h1><span class="mono">{f.base}</span> <span class="badge"><Term id="draft">{m.draft_badge({ ver: data.draft.ver })}</Term></span></h1>
 	<span class="state">
-		{#if message}<span class={message.kind === 'error' ? 'error' : 'muted'} role={message.kind === 'error' ? 'alert' : 'status'}>{message.text}</span>{/if}
+		{#if message}<span class={message.kind === 'error' ? 'error' : 'muted'} role={message.kind === 'error' ? 'alert' : 'status'}>{@html rich(message.text)}</span>{/if}
 		{#if dirty}<span class="dirty">{m.draft_unsaved()}</span>{/if}
 	</span>
 	<button type="submit" class="primary" disabled={busy || !dirty}>{busy ? m.draft_saving() : m.draft_save()}</button>

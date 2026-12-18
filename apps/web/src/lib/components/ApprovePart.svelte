@@ -4,6 +4,10 @@
 	import { canonicalNumber, formatPartname, parsePartname } from '@wyatt/domain';
 	import type { ParameterDef } from '@wyatt/core/catalog';
 	import { partHref } from '$lib/links';
+	import Partname from '$lib/components/Partname.svelte';
+	import Term from '$lib/components/Term.svelte';
+	import { m, num, rich } from '$lib/i18n';
+	import { pattern } from '$lib/partname';
 
 	let {
 		families, fixedBase = null, action, keep = '', open = $bindable(false),
@@ -57,21 +61,22 @@
 		pasteError = null;
 		try {
 			const p = parsePartname(pasted);
-			if (p.kind !== 'config') { pasteError = 'That is a part number; enter a partname such as a:chan(1200,6,75).'; return; }
-			if (fixedBase && p.base !== fixedBase) { pasteError = `This dialog approves parts of ${fixedBase}.`; return; }
+			if (p.kind !== 'config') { pasteError = m.approve_paste_pnum(); return; }
+			if (fixedBase && p.base !== fixedBase) { pasteError = m.approve_paste_other({ base: fixedBase }); return; }
 			void load(p.base, p.params);
 		} catch {
-			pasteError = 'Partnames look like a:chan(1200,6,75).';
+			pasteError = m.approve_paste_bad();
 		}
 	}
 
 	// The partname as it will be stored: blanks take the default, numbers in canonical form.
-	const preview = $derived(base && params.length === entered.length
-		? formatPartname(base, entered.map((v, i) => {
-			const value = v.trim() || params[i]?.defaultValue || '?';
-			return params[i]?.type === 'num' ? (canonicalNumber(value) ?? value) : value;
-		}))
-		: base);
+	const previewValues = $derived(entered.map((v, i) => {
+		const value = v.trim() || params[i]?.defaultValue || '?';
+		return params[i]?.type === 'num' ? (canonicalNumber(value) ?? value) : value;
+	}));
+	const preview = $derived(base && params.length === entered.length ? formatPartname(base, previewValues) : base);
+	const range = (p: ParameterDef) =>
+		p.min !== null && p.max !== null ? m.def_range({ min: num(p.min), max: num(p.max) }) : p.min !== null ? m.def_min({ min: num(p.min) }) : p.max !== null ? m.def_max({ max: num(p.max) }) : '';
 </script>
 
 <dialog bind:this={dialog} onclose={() => (open = false)} aria-labelledby="approve-title">
@@ -86,60 +91,61 @@
 			};
 		}}
 	>
-		<h2 id="approve-title">Approve a configuration{fixedBase ? ` of ${fixedBase}` : ''}</h2>
-		<p class="muted small">It becomes a part, without a number. A number is issued when an order, PO or stock record first needs one.</p>
+		<h2 id="approve-title"><Term id="approve_a_configuration">{fixedBase ? m.approve_title_of({ base: fixedBase }) : m.approve_button()}</Term></h2>
+		<p class="intro">{@html rich(m.approve_intro())}</p>
 
-		<label class="paste">Partname
+		<label class="paste">{m.approve_paste_label()}
 			<span class="row">
-				<input class="mono" bind:value={pasted} placeholder="a:chan(1200,6,75)" aria-label="Partname" onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), usePartname())} />
-				<button type="button" onclick={usePartname}>Use</button>
+				<input class="mono" bind:value={pasted} placeholder={base && params.length ? pattern(base, params) : (base || "a:chan(1200,6,75)")} aria-label={m.approve_paste_label()} onkeydown={(e) => e.key === 'Enter' && (e.preventDefault(), usePartname())} />
+				<button type="button" onclick={usePartname}>{m.approve_paste_use()}</button>
 			</span>
 		</label>
-		{#if pasteError}<p class="error small">{pasteError}</p>{/if}
+		{#if pasteError}<p class="error small">{@html rich(pasteError)}</p>{/if}
 
 		{#if fixedBase}
 			<input type="hidden" name="base" value={fixedBase} />
 		{:else}
-			<label>Family
+			<label>{m.col_family()}
 				<select name="base" value={base} onchange={(e) => load(e.currentTarget.value)} required>
-					<option value="">(choose)</option>
+					<option value="">{m.draft_choose()}</option>
 					{#each families as f (f.base)}<option value={f.base}>{f.base}: {f.description}</option>{/each}
 				</select>
 			</label>
 		{/if}
-		{#if lookupError}<p class="error small">{lookupError}</p>{/if}
+		{#if lookupError}<p class="error small">{@html rich(lookupError)}</p>{/if}
 
 		{#if params.length}
+			<p class="or">{m.approve_or_values()}</p>
 			<div class="values">
 				{#each params as p, i (p.pos)}
 					<label>
 						<span><span class="mono">{p.var}</span> <span class="muted">{p.description}</span></span>
 						{#if p.type === 'enum'}
 							<select name="value" bind:value={entered[i]}>
-								<option value="">{p.defaultValue ? `(default ${p.defaultValue})` : '(choose)'}</option>
+								<option value="">{p.defaultValue ? m.approve_default({ value: p.defaultValue }) : m.draft_choose()}</option>
 								{#each p.allowed as a (a.value)}<option value={a.value}>{a.value}: {a.description}</option>{/each}
 							</select>
 						{:else}
 							<input name="value" class="mono" bind:value={entered[i]} placeholder={p.defaultValue ?? ''} />
 							{#if p.type === 'num'}
-								<span class="muted small">{p.unitCode ?? ''}{p.min !== null || p.max !== null ? `, ${p.min ?? ''} to ${p.max ?? ''}` : ''}</span>
+								<span class="muted small">{p.unitCode ?? ''}{range(p) ? ` · ${range(p)}` : ''}{p.defaultValue ? ` · ${m.approve_default({ value: p.defaultValue })}` : ''}</span>
 							{/if}
 						{/if}
 					</label>
 				{/each}
 			</div>
 		{:else if base && !lookupError}
-			<p class="muted small">This family takes no parameters.</p>
+			<p class="muted small">{m.approve_no_params()}</p>
 		{/if}
 
-		{#if base}<p>Part: <code>{preview}</code></p>{/if}
+		{#if base}<p class="preview">{m.approve_becomes()} <Partname partname={preview} params={previewValues} parameters={params} /></p>{/if}
 		{#if error}
-			<p class="error" role="alert">{error}{#if existing}{' '}<a href={partHref(existing, keep)}>Open it</a>{/if}</p>
+			<p class="error" role="alert">{@html rich(error)}{#if existing}{' '}<a href={partHref(existing, keep)}>{m.approve_open_existing()}</a>{/if}</p>
 		{/if}
 
 		<div class="actions">
-			<button type="button" onclick={() => (open = false)}>Cancel</button>
-			<button type="submit" class="primary" disabled={busy || !base}>{busy ? 'Approving…' : 'Approve'}</button>
+			<button type="button" onclick={() => (open = false)}>{m.cancel()}</button>
+			<button type="submit" class="primary" disabled={busy || !base}>{busy ? m.approve_busy() : m.approve_submit()}</button>
 		</div>
 	</form>
 </dialog>
@@ -150,6 +156,9 @@
 	label { display: flex; flex-direction: column; gap: 0.2rem; margin-bottom: 0.6rem; }
 	.row { display: flex; gap: 0.4rem; }
 	.row input { flex: 1; }
-	.values { border-top: 1px solid var(--border); padding-top: 0.6rem; }
+	.values { padding-top: 0.2rem; }
+	.intro { margin: 0 0 0.75rem; font-size: 0.9rem; }
+	.or { margin: 0.4rem 0 0.2rem; font-size: 0.9rem; color: var(--text-2); border-top: 1px solid var(--border); padding-top: 0.5rem; }
+	.preview { margin: 0.5rem 0; }
 	.actions { display: flex; justify-content: flex-end; gap: 0.5rem; }
 </style>

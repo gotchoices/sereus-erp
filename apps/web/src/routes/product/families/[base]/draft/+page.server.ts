@@ -4,7 +4,7 @@ import type { Actions, PageServerLoad } from './$types';
 import type { DraftDefinition } from '@wyatt/core/catalog';
 import { backendFor } from '$lib/server/data';
 import { errorText } from '$lib/errors';
-import { familyHref, versionHref } from '$lib/links';
+import { familyHref } from '$lib/links';
 import { m } from '$lib/i18n';
 
 export const load: PageServerLoad = async ({ params, url }) => {
@@ -59,6 +59,7 @@ export const actions: Actions = {
 		});
 		if (!r.ok) return fail(400, { error: errorText(r.error) });
 		const keep = url.searchParams.get('variant') ? `variant=${url.searchParams.get('variant')}` : '';
-		redirect(303, versionHref(fam.value.base, r.value.ver, keep));
+		// The family page then offers to approve the first configuration (product-07 step 5).
+		redirect(303, familyHref(fam.value.base, keep));
 	},
 };

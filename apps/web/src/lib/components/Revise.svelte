@@ -4,6 +4,8 @@
 	import type { DocumentDef, MinorChange, NoteDef, ProcessDef, Version } from '@wyatt/core/catalog';
 	import Notes from './draft/Notes.svelte';
 	import Documents from './draft/Documents.svelte';
+	import Term from './Term.svelte';
+	import { m, rich } from '$lib/i18n';
 
 	let { v, action, open = $bindable(false) }: { v: Version; action: string; open?: boolean } = $props();
 
@@ -73,7 +75,7 @@
 		use:enhance={({ formData, cancel }) => {
 			const change = changeOf();
 			if (empty(change)) {
-				error = 'Nothing to record: no note, document or time was changed.';
+				error = m.revise_nothing();
 				cancel();
 				return;
 			}
@@ -82,7 +84,7 @@
 			error = null;
 			return async ({ result, update }) => {
 				busy = false;
-				if (result.type === 'failure') error = String(result.data?.error ?? 'Not recorded.');
+				if (result.type === 'failure') error = String(result.data?.error ?? m.revise_failed());
 				else {
 					open = false;
 					await update();
@@ -90,35 +92,35 @@
 			};
 		}}
 	>
-		<h2 id="revise-title">Revise version {v.ver} (minor revision {v.latestMinor + 1})</h2>
-		<p class="muted small">Notes, QC, documents and times. The text as of every earlier minor revision is kept.</p>
+		<h2 id="revise-title"><Term id="minor_revision">{m.revise_title({ ver: v.ver, minor: v.latestMinor + 1 })}</Term></h2>
+		<p class="muted small">{m.revise_intro()}</p>
 
-		<h3>Times</h3>
+		<h3>{m.revise_times()}</h3>
 		<table class="edit">
-			<thead><tr><th>Step</th><th>Setup</th><th>Labor / unit</th><th>Machine / unit</th></tr></thead>
+			<thead><tr><th>{m.col_step()}</th><th>{m.col_setup()}</th><th>{m.col_labor()}</th><th>{m.col_machine()}</th></tr></thead>
 			<tbody>
 				{#each processes as p (p.idx)}
 					<tr>
 						<td class="order">{p.idx} {p.operationCode}</td>
-						<td><input class="mono short" bind:value={p.setupTime} aria-label="Setup minutes" /></td>
-						<td><input class="mono short" bind:value={p.laborPerUnit} aria-label="Labor minutes per unit" /></td>
-						<td><input class="mono short" bind:value={p.machinePerUnit} aria-label="Machine minutes per unit" /></td>
+						<td><input class="mono short" bind:value={p.setupTime} aria-label={m.col_setup()} /></td>
+						<td><input class="mono short" bind:value={p.laborPerUnit} aria-label={m.col_labor()} /></td>
+						<td><input class="mono short" bind:value={p.machinePerUnit} aria-label={m.col_machine()} /></td>
 					</tr>
 				{/each}
 			</tbody>
 		</table>
 
-		<h3>Notes and QC</h3>
+		<h3>{m.draft_notes_title()}</h3>
 		<Notes bind:notes {processes} {documents} />
 
-		<h3>Documents</h3>
+		<h3>{m.def_documents()}</h3>
 		<Documents bind:documents />
 
-		<label>Summary of this revision <textarea name="summary" rows="2" required bind:value={summary}></textarea></label>
-		{#if error}<p class="error" role="alert">{error}</p>{/if}
+		<label>{m.revise_summary()} <textarea name="summary" rows="2" required bind:value={summary}></textarea></label>
+		{#if error}<p class="error" role="alert">{@html rich(error)}</p>{/if}
 		<div class="actions">
-			<button type="button" onclick={() => (open = false)}>Cancel</button>
-			<button type="submit" class="primary" disabled={busy}>{busy ? 'Recording…' : 'Record revision'}</button>
+			<button type="button" onclick={() => (open = false)}>{m.cancel()}</button>
+			<button type="submit" class="primary" disabled={busy}>{busy ? m.revise_busy() : m.revise_record()}</button>
 		</div>
 	</form>
 </dialog>

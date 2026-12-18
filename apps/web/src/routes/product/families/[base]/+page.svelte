@@ -87,7 +87,7 @@
 		{/if}
 	</div>
 </form>
-{#if form?.error}<p class="error" role="alert">{form.error}</p>{/if}
+{#if form?.error}<p class="error" role="alert">{@html rich(form.error)}</p>{/if}
 {#if form && 'done' in form && form.done}<p class="muted" role="status">{form.done}</p>{/if}
 
 <section id="definition">

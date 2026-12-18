@@ -5,6 +5,7 @@ import type { PartFields, PartRef, PartStatus, Tracking } from '@wyatt/core/cata
 import { parseScaled } from '@wyatt/domain';
 import { backendFor } from '$lib/server/data';
 import { errorText } from '$lib/errors';
+import { m } from '$lib/i18n';
 
 /** A part by ID, part number (digits) or partname (has a colon). */
 const refOf = (ref: string): PartRef => (/^\d+$/.test(ref) ? { pnum: Number(ref) } : ref.includes(':') ? { partname: ref } : { id: ref });
@@ -12,18 +13,20 @@ const refOf = (ref: string): PartRef => (/^\d+$/.test(ref) ? { pnum: Number(ref)
 export const load: PageServerLoad = async ({ params, url }) => {
 	const { catalog } = await backendFor(url);
 	const part = await catalog.parts.get(refOf(params.ref));
-	if (!part.ok) error(part.error.kind === 'not-found' ? 404 : part.error.kind === 'invalid' ? 400 : 503, part.error.message);
+	if (!part.ok) error(part.error.kind === 'not-found' ? 404 : part.error.kind === 'invalid' ? 400 : 503, part.error.kind === 'not-found' ? m.part_not_found({ ref: params.ref }) : errorText(part.error));
 	const [family, units] = await Promise.all([catalog.families.get(part.value.familyId), catalog.units.list()]);
-	if (!family.ok) error(503, family.error.message);
+	if (!family.ok) error(503, errorText(family.error));
 	const unit = units.ok ? units.value.find((u) => u.code === family.value.unitCode) ?? null : null;
-	return { part: part.value, family: family.value, unit };
+	const ver = family.value.currentVer ?? family.value.draftVer;
+	const v = ver === null ? null : await catalog.versions.get(family.value.id, ver);
+	return { part: part.value, family: family.value, unit, parameters: v?.ok ? v.value.parameters : [] };
 };
 
 const intOrNull = (v: FormDataEntryValue | null) => {
 	const s = String(v ?? '').trim();
 	if (s === '') return null;
 	const n = Number(s);
-	if (!Number.isInteger(n)) throw new Error(`${s} is not a whole number`);
+	if (!Number.isInteger(n)) throw new Error(m.part_not_whole({ value: s }));
 	return n;
 };
 

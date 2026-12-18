@@ -18,7 +18,7 @@
 {#if !data.q}
 	<p class="muted">{@html rich(m.search_hint())}</p>
 {:else if data.error}
-	<p class="error" role="alert">{data.error}</p>
+	<p class="error" role="alert">{@html rich(data.error)}</p>
 {:else}
 	{#if data.configuration}
 		<p class="note">

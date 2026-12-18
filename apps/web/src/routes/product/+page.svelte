@@ -18,7 +18,7 @@
 	const keep = $derived(data.keep);
 	const action = $derived(`?/create${keep ? `&${keep}` : ''}`);
 	const className = (prefix: string) => data.classes.find((c) => c.prefix === prefix)?.name ?? prefix;
-	const filtered = $derived(data.filter.text !== '' || data.filter.classPrefix !== '' || data.filter.status !== 'active');
+	const filtered = $derived(data.filter.text !== '' || data.filter.classPrefix !== '' || data.filter.status !== 'active' || data.filter.unitCode !== '');
 	const canStart = $derived(data.classes.length > 0 && data.units.length > 0);
 
 	// Filters apply as they change: selects at once, the search box after a pause.
@@ -44,7 +44,7 @@
 </div>
 
 {#if data.error}
-	<p class="error" role="alert">{data.error}</p>
+	<p class="error" role="alert">{@html rich(data.error)}</p>
 {:else if data.total === 0}
 	<div class="empty">
 		<p class="lead">{@html rich(m.families_empty_lead())}</p>
@@ -63,6 +63,7 @@
 	<p class="intro muted">{@html rich(m.families_intro())}</p>
 	<form method="GET" class="filters" bind:this={filters} data-sveltekit-keepfocus data-sveltekit-replacestate>
 		{#if data.status.variant}<input type="hidden" name="variant" value={data.status.variant} />{/if}
+		{#if data.filter.unitCode}<input type="hidden" name="unit" value={data.filter.unitCode} />{/if}
 		<input type="search" name="q" value={data.filter.text} placeholder={m.families_filter_text()} aria-label={m.families_filter_text()} oninput={applySoon} />
 		<select name="class" aria-label={m.col_class()} onchange={apply}>
 			<option value="">{m.families_all_classes()}</option>
@@ -75,6 +76,7 @@
 			<option value="all" selected={data.filter.status === 'all'}>{m.families_any_status()}</option>
 		</select>
 		<noscript><button type="submit">{m.filter()}</button></noscript>
+		{#if data.filter.unitCode}<span class="chip-filter">{m.families_in_unit({ unit: data.filter.unitCode })} <a href={keep ? `?${keep}` : '?'}>{m.clear_filters()}</a></span>{/if}
 	</form>
 
 	{#if data.families.length === 0}
@@ -141,6 +143,10 @@
 	}
 	td.draft {
 		color: var(--draft);
+	}
+	.chip-filter {
+		align-self: center;
+		font-size: 0.9rem;
 	}
 	.num {
 		text-align: right;
