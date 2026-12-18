@@ -16,8 +16,8 @@ Context: Continues product-01. The family has a draft. Component families (pipe,
 ## Sequence
 1. Engineer opens the family and sees, at a glance, what it is made of so far: its parameters, its BOM lines and its routing, with empty sections saying what would go there and how to add the first entry.
 2. For each kind of entry the engineer can quickly find out what it is and see an example, without leaving the family.
-3. Engineer adds parameters in partname order: a name (`L`), a type (number, choice or text), units, a range or the allowed choices, and an optional default. As they go, they see what a partname of this family looks like (`a:chan(L,D,H)`).
-4. Engineer adds BOM lines: the component family, an expression for each of its parameters (`D`), and the quantity per unit (`L / 1000`), optionally a condition (`C == "k"`). While choosing a component, the engineer sees what its parameters are, so they know what to give it.
+3. Engineer adds parameters in partname order: a name (`L`), a type (number, choice or text), units, a range or the allowed choices, and an optional default. As they go, they see what a partname of this family looks like (`a:chan(L,N,D)`).
+4. Engineer adds BOM lines: the component family, an expression for each of its parameters (`D`), and the quantity per unit (`L / 1000`), optionally a condition (`L > 2000`). While choosing a component, the engineer sees what its parameters are, so they know what to give it.
 5. Engineer adds routing steps (cut, drill, assemble) with optional times, and links lines to the step that uses them.
 6. Engineer adds work notes and QC checks to steps (a measurement with nominal and limits, or pass/fail).
 7. Engineer saves the draft at any point; the whole definition is kept as entered, and the page shows that it is saved and still a draft.

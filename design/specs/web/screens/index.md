@@ -16,6 +16,8 @@ Screens of the **web** target, with routes and status. Draft for the owner's rev
 | Units, classes and operations | ReferenceData | reference-data.md | product-05, product-01 | happy, empty | generated (slice 5) |
 | Settings | Settings | settings.md | settings-01, 03–07 | happy (memory mode: a notice) | generated (slices 6–11) |
 | Setup | Setup | (consolidation only) | settings-02 | new, joining | generated (slice 7) |
+| Search | Search | (consolidation only) | product-06 | happy, empty | planned |
+| Guide | Guide | (consolidation only) | product-06, product-07 | happy | planned |
 
 Dialogs (specified as components): NewFamily (on FamilyList), Release (on DraftEditor),
 Revise (on VersionView), ApprovePart (on FamilyDetail and PartList).

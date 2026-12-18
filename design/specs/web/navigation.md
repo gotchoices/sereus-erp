@@ -13,12 +13,19 @@ Operations, Purchasing, AP, AR) are added as their modules are built.
 A status indicator in the top bar shows whether this device is connected to the other
 members, and whether any changes are still waiting to reach them.
 
+The top bar also carries **one search** for the catalog (product-06 Q1): a family name, a
+description word, a partname or a part number. A part number or an exact partname opens that
+part; an exact family name opens the family; anything else lists the matching families and
+parts. And a **Guide** link (product-06 Q2, product-07), always one step away.
+
 ## Sitemap
 
 - **Product** (section)
   - FamilyList (root, `/product`): every family, searchable and filterable.
-  - FamilyDetail (`/product/families/[base]`): one family: its versions, its parts, and where
-    it is used.
+  - FamilyDetail (`/product/families/[base]`): one family as it is now: what it is, its
+    current definition (spec, parameters, BOM lines, routing) without choosing a version, its
+    progress and next step, its parts, where it is used, and its versions. A family with no
+    released version shows its draft's definition, marked as a draft.
     - DraftEditor (`/product/families/[base]/draft`): the family's draft, edited and saved as
       a whole. Releasing is a dialog on this screen.
     - VersionView (`/product/families/[base]/v/[ver]`): a released version, read-only, as of
@@ -27,6 +34,11 @@ members, and whether any changes are still waiting to reach them.
     - PartDetail (`/product/parts/[id]`): one part: its fields, stock policy, and its part
       number with its state (none, pending, confirmed).
   - ReferenceData (`/product/reference`): units, classes and operations.
+  - Search (`/product/search?q=…`): what matched, families and parts, when the search does
+    not lead straight to one.
+- **Guide** (`/guide`): every glossary term (global/glossary.md) in a short read, and a worked
+  example of building a family from start to first part (product-07), each step linking to
+  the screen that does it. Help marks across the app link to their term here (`/guide#term`).
 - **Settings** (`/settings`)
   - Settings: this device, its strands, and its connection.
 
@@ -48,6 +60,8 @@ New family: a dialog on FamilyList, which then goes to the new family's DraftEdi
 - PartList: title "Parts"
 - PartDetail: title is the partname, with the part number when it has one
 - ReferenceData: title "Units, classes and operations"
+- Search: title "Search: <query>"
+- Guide: title "Guide"
 - Settings: title "Settings"
 
 ## Notes

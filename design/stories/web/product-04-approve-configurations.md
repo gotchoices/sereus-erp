@@ -13,7 +13,7 @@ Context: The family has a released version. Partnames are for engineering; part 
 - A part's **status** (proposed, active, restricted, obsolete) says whether it may be used in new orders.
 
 ## Sequence
-1. On the family, engineer sees its approved parts, each shown with what its values mean (`L` 1200 mm, `D` 6, `H` 75 mm) and not only as a bare partname, with its part number or "no number yet", and its status.
+1. On the family, engineer sees its approved parts, each shown with what its values mean (`L` 1200 mm, `N` 6, `D` 75 mm) and not only as a bare partname, with its part number or "no number yet", and its status.
 2. When there are none yet, the list explains what approving a configuration does and offers to approve the first.
 3. Engineer enters a configuration by its parameter values, each labeled with its parameter's name, unit and allowed range or choices, or pastes a partname (`a:chan(1200,6,75)`).
 4. The app checks each value against the parameters (range, allowed choices, defaults for blanks), writes it in standard form, and shows the partname.
